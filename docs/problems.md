@@ -16,3 +16,14 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: environment-marker pins in `pyproject.toml`: `pytest==9.2.0` from Python 3.10,
   `pytest==8.4.2` below.
 - Result: fixed. CI installs 8.4.2 on 3.9 and 9.2.0 on 3.12, and the tests pass on both.
+
+## 2026-12-27: a moved object was ranked below its old position
+
+- Problem: an object seen again elsewhere after being reported missing has the same appearance as
+  its old entry, so both have the same cosine similarity, and `SemanticMemory.rank` left the old
+  one (lower id, confidence 0.5) first. Found by
+  `test_seen_elsewhere_after_missing_is_new_top_ranked_instance`.
+- Tried: order equal similarities by confidence, then last sighting. Similarities are compared to
+  9 decimals, so rounding noise between averaged embeddings does not decide the order.
+- Result: fixed for equal similarity. Confidence does not enter the similarity itself: an old entry
+  whose similarity is clearly higher still ranks first until it is stale.
