@@ -49,3 +49,10 @@ Every problem met while building, with each attempted fix and its result.
   (never the token), so a different failure is not mistaken for a missing secret.
 - Needs him: open the notebook on kaggle.com, Add-ons, Secrets, tick `HF_TOKEN`, save. Then re-run.
 - Result: open.
+
+## 2026-12-27: the HF_TOKEN check was the problem, not the secret
+
+- Run 2 (started from the web editor) stopped at the same check. Checking the Hugging Face API
+  showed `hssd/hssd-hab` has `gated: false`; a scene file downloads with no token at all.
+- Fix: the token is now optional (`hf_token()` returns it or None) and the run script no longer
+  stops without it. Both Kaggle runs were lost to a requirement that did not exist.

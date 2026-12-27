@@ -3,8 +3,8 @@
   python -m homeseek.feasibility.habitat_probe download --out DIR      (Kaggle base Python)
   python -m homeseek.feasibility.habitat_probe measure --data DIR      (habitat conda env)
 
-``download`` fetches one HSSD scene (its stage, its objects and the dataset config) with the
-HF_TOKEN Kaggle secret. ``measure`` loads it, renders RGB + depth for ``--steps`` agent steps at
+``download`` fetches one HSSD scene (its stage, its objects and the dataset config) (hssd/hssd-hab is
+not gated; an HF_TOKEN is used if one is set). ``measure`` loads it, renders RGB + depth for ``--steps`` agent steps at
 640x480 and at 256x256, and prints one METRICS line.
 """
 
@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from homeseek.feasibility import emit, hf_token_from_kaggle, python_version
+from homeseek.feasibility import emit, hf_token, python_version
 
 REPO = "hssd/hssd-hab"
 # Dataset commit the scene sizes were computed on (2026-12-27).
@@ -48,7 +48,7 @@ def scene_files(all_files: list[str], scene: dict[str, Any], scene_id: str) -> l
 def download(out: Path, scene_id: str = SCENE) -> dict[str, Any]:
     from huggingface_hub import HfApi, hf_hub_download, snapshot_download
 
-    token = hf_token_from_kaggle()
+    token = hf_token()
     t0 = time.time()
     path = hf_hub_download(REPO, f"scenes/{scene_id}.scene_instance.json",
                            repo_type="dataset", revision=REVISION, token=token)

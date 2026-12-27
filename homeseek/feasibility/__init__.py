@@ -44,28 +44,19 @@ def python_version() -> str:
     return "{}.{}.{}".format(*sys.version_info[:3])
 
 
-TOKEN_MISSING = "HF_TOKEN secret not attached to this notebook"
+def hf_token() -> "str | None":
+    """HF_TOKEN from the environment or the Kaggle secret, or None.
 
-
-def hf_token_from_kaggle() -> str:
-    """Read HF_TOKEN from the environment (laptop) or the Kaggle secret; exit with
-    TOKEN_MISSING if neither has it.
-
-    The token is returned to the caller only, never printed or written to disk.
+    hssd/hssd-hab is not gated, so a missing token is fine: downloads then go anonymous (and are
+    rate-limited harder). The token is returned to the caller only, never printed or written.
     """
     import os
-    import sys
 
     if os.environ.get("HF_TOKEN"):
         return os.environ["HF_TOKEN"]
     try:
         from kaggle_secrets import UserSecretsClient
 
-        token = UserSecretsClient().get_secret("HF_TOKEN")
-    except Exception as e:  # noqa: BLE001 - any failure means the secret is unusable
-        # the exception type only, so a different cause is not mistaken for a missing secret
-        print(f"secret lookup failed: {type(e).__name__}", file=sys.stderr)
-        token = None
-    if not token:
-        raise SystemExit(TOKEN_MISSING)
-    return token
+        return UserSecretsClient().get_secret("HF_TOKEN") or None
+    except Exception:  # noqa: BLE001 - not on Kaggle, or the secret is not attached
+        return None

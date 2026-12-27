@@ -38,18 +38,16 @@ def test_scene_files_takes_stage_and_only_the_scene_objects():
         assert f in got
 
 
+
 def test_hf_token_from_environment(monkeypatch):
-    from homeseek.feasibility import hf_token_from_kaggle
+    from homeseek.feasibility import hf_token
 
     monkeypatch.setenv("HF_TOKEN", "hf_dummy")
-    assert hf_token_from_kaggle() == "hf_dummy"
+    assert hf_token() == "hf_dummy"
 
 
-def test_hf_token_missing_everywhere(monkeypatch):
-    import pytest
-
-    from homeseek.feasibility import TOKEN_MISSING, hf_token_from_kaggle
+def test_hf_token_missing_is_none(monkeypatch):
+    from homeseek.feasibility import hf_token
 
     monkeypatch.delenv("HF_TOKEN", raising=False)
-    with pytest.raises(SystemExit, match=TOKEN_MISSING):
-        hf_token_from_kaggle()
+    assert hf_token() is None

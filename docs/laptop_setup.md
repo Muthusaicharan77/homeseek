@@ -171,13 +171,12 @@ micromamba run -n hab python -m pytest -q        # check: all pass
 
 ## 9. One HSSD home and the probes
 
-The Hugging Face token is read from `HF_TOKEN` for this shell only; it is never saved or printed.
+`hssd/hssd-hab` is not gated, so no token is needed. (If `HF_TOKEN` is set it is used, which only
+raises the rate limit.)
 
 ```bash
 cd /mnt/work/homeseek && mkdir -p /mnt/work/logs
-read -rs -p "HF token: " HF_TOKEN && export HF_TOKEN && echo
 micromamba run -n hab python -m homeseek.feasibility.habitat_probe download --out /mnt/work/hssd
-unset HF_TOKEN
 cat /mnt/work/hssd/scene_info.json
 
 # Habitat speed on this laptop (check the renderer line: AMD/radeonsi is right, llvmpipe means CPU)

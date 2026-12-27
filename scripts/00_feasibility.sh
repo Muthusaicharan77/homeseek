@@ -2,8 +2,7 @@
 # NavDP / X-NavDP on a Kaggle T4. Runs every probe, writes /kaggle/working/metrics.json from
 # their METRICS lines, and fails at the end with the last 60 log lines of any probe that failed.
 OUT=/kaggle/working; LOG=$OUT/logs; mkdir -p $LOG
-# 1. The HF_TOKEN secret must be attached, or nothing else is worth running.
-python -c "from homeseek.feasibility import hf_token_from_kaggle as f; f(); print('HF_TOKEN attached')"
+# 1. HSSD is not gated: an attached HF_TOKEN secret is used if present, else downloads are anonymous.
 
 T0=$(date +%s)
 stamp() { echo "[$(( $(date +%s) - T0 )) s] $*"; }
@@ -31,7 +30,7 @@ probe model_xnavdp python -m homeseek.feasibility.model_probe --model xnavdp --n
   --ckpt /tmp/ckpt/x-navdp_posttrain.ckpt --source "InternRobotics/X-NavDP@${XNAVDP_REV:0:7}:x-navdp_posttrain.ckpt"
 rm -rf /tmp/ckpt
 
-# 3. One HSSD scene (base Python, HF_TOKEN read inside).
+# 3. One HSSD scene (base Python, optional HF_TOKEN read inside).
 probe hssd_download python -m homeseek.feasibility.habitat_probe download --out /tmp/hssd
 cat /tmp/hssd/scene_info.json 2>/dev/null || true; echo
 
