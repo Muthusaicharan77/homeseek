@@ -37,3 +37,15 @@ Every problem met while building, with each attempted fix and its result.
   newer observation (see the decisions entry of the same date).
 - Result: fixed; covered by `test_moved_target_marked_missing_and_search_resumes` and
   `test_missed_candidate_reconsidered_after_new_observation`.
+
+## 2026-12-27: feasibility run 1 stopped at the HF_TOKEN check
+
+- Problem: version 1 of the Kaggle notebook `homeseek-00-feasibility` (commit 536449e) waited about
+  2 h 20 min in Kaggle's queue, then stopped after 18 s with "HF_TOKEN secret not attached to this
+  notebook". A notebook pushed with the Kaggle CLI has no secrets attached; the HSSD download needs
+  the `HF_TOKEN` secret. GPU time used: under a minute. Nothing else ran (the check is first).
+- Also seen: Kaggle's image now runs Python 3.13 (papermill path `/usr/local/lib/python3.13`).
+- Tried: nothing that moves the token elsewhere. The check now also prints the exception type
+  (never the token), so a different failure is not mistaken for a missing secret.
+- Needs him: open the notebook on kaggle.com, Add-ons, Secrets, tick `HF_TOKEN`, save. Then re-run.
+- Result: open.

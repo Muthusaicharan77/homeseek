@@ -52,11 +52,15 @@ def hf_token_from_kaggle() -> str:
 
     The token is returned to the caller only, never printed or written to disk.
     """
+    import sys
+
     try:
         from kaggle_secrets import UserSecretsClient
 
         token = UserSecretsClient().get_secret("HF_TOKEN")
-    except Exception:  # noqa: BLE001 - any failure means the secret is unusable
+    except Exception as e:  # noqa: BLE001 - any failure means the secret is unusable
+        # the exception type only, so a different cause is not mistaken for a missing secret
+        print(f"secret lookup failed: {type(e).__name__}", file=sys.stderr)
         token = None
     if not token:
         raise SystemExit(TOKEN_MISSING)
