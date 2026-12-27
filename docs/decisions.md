@@ -34,3 +34,13 @@
 
 - CI runs on `ubuntu-24.04`, not `ubuntu-latest`, because `ubuntu-latest` (26.04) has no Python 3.9
   build.
+
+## 2026-12-27: search state machine
+
+- A candidate that is not there at the close-up is reported missing to memory, counts as a visit
+  and is not chosen again until memory has an observation newer than the miss. Memory ranks by
+  similarity, so without this the same entry would be picked again at once.
+- A candidate that is there but looks wrong is a distractor: excluded for good, and not reported
+  missing.
+- An instance that reaches `max_candidate_visits` (3) misses is never chosen again, even after
+  new observations.

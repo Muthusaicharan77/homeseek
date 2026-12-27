@@ -27,3 +27,13 @@ Every problem met while building, with each attempted fix and its result.
   9 decimals, so rounding noise between averaged embeddings does not decide the order.
 - Result: fixed for equal similarity. Confidence does not enter the similarity itself: an old entry
   whose similarity is clearly higher still ranks first until it is stale.
+
+## 2026-12-27: a missed candidate would be picked again at once
+
+- Problem: `SemanticMemory.rank` orders by similarity, and one `report_missing` leaves an entry
+  ranked (confidence 0.5, not stale). A search that only reported the miss would drive back to the
+  same empty spot until the entry went stale. Found while designing `homeseek/search.py`.
+- Tried: the searcher remembers when it missed each instance and skips it until memory shows a
+  newer observation (see the decisions entry of the same date).
+- Result: fixed; covered by `test_moved_target_marked_missing_and_search_resumes` and
+  `test_missed_candidate_reconsidered_after_new_observation`.
