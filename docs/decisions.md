@@ -29,3 +29,8 @@
   packages, mapper and search logic on recorded data, CI), heavy training after that.
 - CI pins pytest 8.4.2 on Python below 3.10, because pytest 9.2.0 needs Python 3.10; 9.2.0
   elsewhere.
+
+## 2026-12-27: CI
+
+- CI runs on `ubuntu-24.04`, not `ubuntu-latest`, because `ubuntu-latest` (26.04) has no Python 3.9
+  build.
