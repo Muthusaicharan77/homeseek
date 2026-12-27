@@ -89,23 +89,31 @@ def infer_fn(model: str, net):
     return run
 
 
-def measure_inference(model: str, net, runs: int) -> dict[str, float]:
+def _cuda(fn: str, *args):
+    """Call torch.cuda.<fn> when CUDA is in use; CPU check runs skip it."""
     import torch
+
+    if torch.cuda.is_available():
+        return getattr(torch.cuda, fn)(*args)
+    return 0
+
+
+def measure_inference(model: str, net, runs: int) -> dict[str, float]:
 
     net.eval()
     fn = infer_fn(model, net)
     for _ in range(5):
         fn()
-    torch.cuda.synchronize()
-    torch.cuda.reset_peak_memory_stats()
+    _cuda("synchronize")
+    _cuda("reset_peak_memory_stats")
     times = []
     for _ in range(runs):
         t0 = time.perf_counter()
         fn()
-        torch.cuda.synchronize()
+        _cuda("synchronize")
         times.append(time.perf_counter() - t0)
     times.sort()
-    return {"gpu_mem_infer_gb": round(torch.cuda.max_memory_allocated() / GB, 3),
+    return {"gpu_mem_infer_gb": round(_cuda("max_memory_allocated") / GB, 3),
             "infer_ms": round(1000 * sum(times) / len(times), 1),
             "infer_ms_p95": round(1000 * times[int(0.95 * (len(times) - 1))], 1)}
 
@@ -129,9 +137,9 @@ def navdp_train_step(net, batch: int) -> dict[str, Any]:
     params = [p for p in net.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(params, lr=1e-4)
     images, depths, goals = dummy_inputs(batch, seed=1)
-    torch.cuda.synchronize()
-    torch.cuda.empty_cache()
-    torch.cuda.reset_peak_memory_stats()
+    _cuda("synchronize")
+    _cuda("empty_cache")
+    _cuda("reset_peak_memory_stats")
     t0 = time.perf_counter()
 
     img = torch.as_tensor(images, device=dev).permute(0, 1, 4, 2, 3)
@@ -160,18 +168,17 @@ def navdp_train_step(net, batch: int) -> dict[str, Any]:
     opt.zero_grad(set_to_none=True)
     loss.backward()
     opt.step()
-    torch.cuda.synchronize()
-    return {"train_step_mem_gb": round(torch.cuda.max_memory_allocated() / GB, 3),
+    _cuda("synchronize")
+    return {"train_step_mem_gb": round(_cuda("max_memory_allocated") / GB, 3),
             "train_step_s": round(time.perf_counter() - t0, 3),
             "train_batch": batch,
             "trainable_params_m": round(sum(p.numel() for p in params) / 1e6, 2)}
 
 
 def probe(model: str, repo: Path, ckpt: Path, source: str, runs: int,
-          train_batch: int) -> dict[str, Any]:
+          train_batch: int, device: str = "cuda:0") -> dict[str, Any]:
     import torch
 
-    device = "cuda:0"
     sd, weights_only = load_state_dict(ckpt)
     net, res = build(model, repo, sd, device)
     out = {"ckpt_source": source,
@@ -184,7 +191,7 @@ def probe(model: str, repo: Path, ckpt: Path, source: str, runs: int,
            "missing_keys_sample": sorted(res.missing_keys)[:5],
            "unexpected_keys_sample": sorted(res.unexpected_keys)[:5],
            "torch": torch.__version__,
-           "gpu": torch.cuda.get_device_name(0)}
+           "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}
     out.update(measure_inference(model, net, runs))
     if model == "navdp":
         out.update(navdp_train_step(net, train_batch))
@@ -199,8 +206,10 @@ def main() -> None:
     ap.add_argument("--source", required=True, help="where the checkpoint came from")
     ap.add_argument("--runs", type=int, default=50)
     ap.add_argument("--train-batch", type=int, default=8)
+    ap.add_argument("--device", default="cuda:0", help="cpu only for code checks off Kaggle")
     a = ap.parse_args()
-    emit({a.model: probe(a.model, a.navdp_repo, a.ckpt, a.source, a.runs, a.train_batch)})
+    emit({a.model: probe(a.model, a.navdp_repo, a.ckpt, a.source, a.runs, a.train_batch,
+                                 a.device)})
 
 
 if __name__ == "__main__":
