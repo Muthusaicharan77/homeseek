@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homeseek"
+version = "0.1.0"
+description = "Simulation study: finding one described object in unmapped homes with a self-correcting semantic memory"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+# pytest 9.1 and later need Python 3.10
+dev = [
+    "pytest==9.2.0; python_version >= '3.10'",
+    "pytest==8.4.2; python_version < '3.10'",
+    "ruff==0.17.8",
+]
+
+[tool.setuptools.packages.find]
+include = ["homeseek*"]
+
+[tool.pytest.ini_options]
+markers = ["sim: needs Habitat / ROS 2 / GPU (Kaggle only)"]
+testpaths = ["tests"]
+addopts = "-m 'not sim'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint.isort]
+known-first-party = ["homeseek"]

@@ -1,0 +1,27 @@
+# data and outputs
+data/
+outputs/
+*.hdf5
+*.h5
+*.mp4
+*.glb
+!docs/figures/*.gif
+# checkpoints stay on Kaggle
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+!results/**/small/*
+# secrets
+.env
+kaggle.json
+*token*
+# python
+.venv/
+__pycache__/
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
+.superpowers/
