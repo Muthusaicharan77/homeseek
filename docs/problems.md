@@ -56,3 +56,10 @@ Every problem met while building, with each attempted fix and its result.
   showed `hssd/hssd-hab` has `gated: false`; a scene file downloads with no token at all.
 - Fix: the token is now optional (`hf_token()` returns it or None) and the run script no longer
   stops without it. Both Kaggle runs were lost to a requirement that did not exist.
+
+## 2026-12-27: Habitat on the laptop could not find "CUDA device 0"
+
+- `gpu_device_id = 0` makes habitat-sim's EGL context look for a CUDA device, which the laptop's
+  Radeon Vega 8 is not ("unable to find CUDA device 0 among 2 EGL devices").
+- Fix: `gpu_device_id = -1` when the NVIDIA EGL library is absent. Then Mesa's radeonsi renders it:
+  184 RGB-D fps at 256x256, 94.5 at 640x480, scene load 1.4 s, 61 of 61 objects.

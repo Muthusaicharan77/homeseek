@@ -84,7 +84,9 @@ def make_sim(data: Path, width: int, height: int, scene_id: str = SCENE, depth_o
     sim_cfg.scene_dataset_config_file = str(data / DATASET_CONFIG)
     sim_cfg.scene_id = scene_id
     sim_cfg.enable_physics = False
-    sim_cfg.gpu_device_id = 0
+    # CUDA device 0 on NVIDIA (Kaggle); -1 lets EGL pick the device on AMD/Intel (laptop), where
+    # asking for a CUDA device fails with "unable to find CUDA device 0".
+    sim_cfg.gpu_device_id = 0 if NVIDIA_EGL.exists() else -1
     specs = []
     kinds = [("depth", habitat_sim.SensorType.DEPTH)]
     if not depth_only:
