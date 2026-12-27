@@ -36,3 +36,20 @@ def test_scene_files_takes_stage_and_only_the_scene_objects():
               "objects/a/abc.collider.glb", "objects/decomposed/def/def_part_1.glb",
               "objects/openings/224-1.glb", "scenes/s1.scene_instance.json"):
         assert f in got
+
+
+def test_hf_token_from_environment(monkeypatch):
+    from homeseek.feasibility import hf_token_from_kaggle
+
+    monkeypatch.setenv("HF_TOKEN", "hf_dummy")
+    assert hf_token_from_kaggle() == "hf_dummy"
+
+
+def test_hf_token_missing_everywhere(monkeypatch):
+    import pytest
+
+    from homeseek.feasibility import TOKEN_MISSING, hf_token_from_kaggle
+
+    monkeypatch.delenv("HF_TOKEN", raising=False)
+    with pytest.raises(SystemExit, match=TOKEN_MISSING):
+        hf_token_from_kaggle()

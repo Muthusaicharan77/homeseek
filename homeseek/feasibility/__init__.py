@@ -48,12 +48,16 @@ TOKEN_MISSING = "HF_TOKEN secret not attached to this notebook"
 
 
 def hf_token_from_kaggle() -> str:
-    """Read the HF_TOKEN Kaggle secret; exit with TOKEN_MISSING if it is not attached.
+    """Read HF_TOKEN from the environment (laptop) or the Kaggle secret; exit with
+    TOKEN_MISSING if neither has it.
 
     The token is returned to the caller only, never printed or written to disk.
     """
+    import os
     import sys
 
+    if os.environ.get("HF_TOKEN"):
+        return os.environ["HF_TOKEN"]
     try:
         from kaggle_secrets import UserSecretsClient
 

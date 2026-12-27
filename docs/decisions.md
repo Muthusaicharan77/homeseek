@@ -77,3 +77,12 @@
   scenes by download size: `107734119_175999932`, about 15 MB, 61 object instances of 38 models,
   no articulated objects. The run downloads only that scene. It is small, so its frame rates are
   an upper estimate for larger homes.
+
+## 2026-12-27: a development laptop next to Kaggle
+
+Kaggle sometimes queues a notebook for over two hours before it starts, which makes it a poor
+place to debug. Day-to-day work (ROS 2 stack, Nav2, Habitat on one or two homes, the demo) moves to
+an x86 Ubuntu laptop with everything on an external ext4 drive; PPO training, NavDP / X-NavDP and
+large evaluations stay on the Kaggle T4. Setup: `docs/laptop_setup.md`. The go/no-go thresholds
+still come from the T4 run, since that is where training happens. The probes read `HF_TOKEN` from
+the environment when it is set, so the same code downloads HSSD on the laptop.
