@@ -44,3 +44,36 @@
   missing.
 - An instance that reaches `max_candidate_visits` (3) misses is never chosen again, even after
   new observations.
+
+## 2026-12-27: feasibility run, install facts looked up before pinning
+
+- Habitat-sim: newest release 0.3.3 (conda channel `aihabitat`, uploaded 2025-01-27). Its linux-64
+  builds exist for Python 3.9 only, in four variants (headless or not, with or without Bullet).
+  The run uses `habitat-sim=0.3.3=*headless_linux*` (EGL, no Bullet) with `-c conda-forge -c
+  aihabitat`. PyPI's `habitat-sim` is a 2023 dev build and is not used. habitat-lab on PyPI is
+  `0.3.320260507`; it is not needed for this run and is not installed yet.
+- ROS 2: RoboStack `robostack-jazzy`, `ros-jazzy-rclpy` up to 7.1.13, linux-64 builds for Python
+  3.11 and 3.12 only. The ROS environment uses Python 3.12 with `ros-jazzy-rclpy`,
+  `ros-jazzy-sensor-msgs` and `pyzmq`. No build shares a Python version with habitat-sim, so
+  `same_env` is not expected to solve; the run tries it first (dry-run solve, log kept) and falls
+  back to two environments joined by ZeroMQ.
+- Environments are made with micromamba (mamba's single-binary form), since Kaggle has no conda.
+- NavDP checkpoints: Hugging Face `InternRobotics/X-NavDP` (commit 7cee38a) holds
+  `navdp_pretrain.ckpt` (543 MB, the NavDP pretrained checkpoint X-NavDP trains from) and
+  `x-navdp_posttrain.ckpt` (873 MB), plus robot assets and metadata. So both models are probed and
+  `ckpt_source` for `navdp` is that repo, not `form-pending`. The original NavDP release (by form)
+  is still pending; whether it equals `navdp_pretrain.ckpt` is not known.
+- Model code: NavDP repository commit bff5eb8 (2026-09-07), cloned inside the notebook only (NavDP
+  code is CC BY-NC-SA; X-NavDP code under `baselines/x-navdp` is MIT). NavDP is
+  `baselines/navdp/policy_network.py` (`NavDP_Policy`), X-NavDP is
+  `baselines/x-navdp/eval/src/policy_network_embodiment.py` (`NavDP_Policy_Embodiment`). Both use
+  224x224 inputs, 8 memory frames, 24 predicted steps, token size 384; the decoder depth is read
+  from the checkpoint. Extra package: `diffusers==0.33.1` (the version both requirement files pin).
+- HSSD: `hssd/hssd-hab` (CC BY-NC 4.0, gated by a licence acknowledgement), dataset commit
+  4369cb9. A scene needs `hssd-hab.scene_dataset_config.json`, the semantic lexicon,
+  `scenes/<id>.scene_instance.json`, `stages/<id>.glb` + `.stage_config.json` and, per object
+  model, `objects/<first hex digit>/<hash>.glb`, `.collider.glb` and `.object_config.json`
+  (some models live under `objects/openings/` or `objects/decomposed/`). Smallest of the 168
+  scenes by download size: `107734119_175999932`, about 15 MB, 61 object instances of 38 models,
+  no articulated objects. The run downloads only that scene. It is small, so its frame rates are
+  an upper estimate for larger homes.
