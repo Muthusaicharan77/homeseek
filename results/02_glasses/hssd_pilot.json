@@ -1,0 +1,87 @@
+{
+ "source": "computed from the files in /mnt/work/data/hssd on the laptop: split counts from homeseek.hssd.list_scene_ids + scene_split; files and MB (1e6 bytes) over the union of homeseek.hssd.scene_files of the pilot homes in data/hssd/pilot_scenes.json; objects_loaded from habitat-sim",
+ "hssd_revision": "4369cb9876214c7fbebcf552eb532380e4d287e4",
+ "habitat_sim_version": "0.3.3",
+ "scenes": 168,
+ "split_scenes": {
+  "train": 118,
+  "val": 13,
+  "test": 37
+ },
+ "pilot_files": 5038,
+ "pilot_mb": 852.5,
+ "objects_csv_models": 17503,
+ "objects_csv_mb": 4.4,
+ "homes": [
+  {
+   "scene_id": "104348082_171512994",
+   "split": "train",
+   "object_instances": 184,
+   "objects_loaded": 184,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "104862660_172226844",
+   "split": "train",
+   "object_instances": 234,
+   "objects_loaded": 234,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "107734119_175999935",
+   "split": "train",
+   "object_instances": 158,
+   "objects_loaded": 158,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "102816216",
+   "split": "train",
+   "object_instances": 174,
+   "objects_loaded": 174,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "108294573_176710113",
+   "split": "train",
+   "object_instances": 227,
+   "objects_loaded": 227,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "107733912_175999623",
+   "split": "train",
+   "object_instances": 213,
+   "objects_loaded": 213,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "105515184_173104128",
+   "split": "val",
+   "object_instances": 313,
+   "objects_loaded": 313,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "108736737_177263406",
+   "split": "val",
+   "object_instances": 386,
+   "objects_loaded": 386,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "105515307_173104317",
+   "split": "test",
+   "object_instances": 363,
+   "objects_loaded": 363,
+   "articulated_instances": 0
+  },
+  {
+   "scene_id": "102816756",
+   "split": "test",
+   "object_instances": 350,
+   "objects_loaded": 350,
+   "articulated_instances": 0
+  }
+ ]
+}

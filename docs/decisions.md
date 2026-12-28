@@ -189,7 +189,8 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 ## 2026-12-28: home splits and the 10 pilot homes (plan 2)
 
 - Home splits come from the scene id alone (`homeseek.hssd.scene_split`): sha1 mod 10 of 0 or 1 is
-  test, 2 is val, the rest train. Over the 168 scenes at HSSD commit 4369cb9 that is 118 train,
+  test, 2 is val, the rest train. The figures in this entry are from
+  `results/02_glasses/hssd_pilot.json`. Over the 168 scenes at HSSD commit 4369cb9 that is 118 train,
   13 val and 37 test.
 - Pilot homes: the first 6 train, 2 val and 2 test scenes in sha1 order, listed in
   `data/hssd/pilot_scenes.json`.

@@ -139,8 +139,8 @@ Every problem met while building, with each attempted fix and its result.
 ## 2026-12-28: snapshot_download too slow for a list of HSSD files (plan 2, task 1)
 
 - Problem: `download_scenes` first passed every wanted file (thousands) to
-  `snapshot_download(allow_patterns=...)`. After 8 minutes on the laptop it had fetched only the 10
-  scene files and was busy on the CPU: the Hub library fnmatches every repo file against every
+  `snapshot_download(allow_patterns=...)`. On the laptop it fetched the scene files of the pilot
+  homes and then stayed busy on the CPU: the Hub library fnmatches every repo file against every
   pattern.
 - Tried: fetch each wanted file with `hf_hub_download` in 8 threads.
 - Result: fixed; the files arrive from the start. The feasibility probe still uses
@@ -152,8 +152,8 @@ Every problem met while building, with each attempted fix and its result.
   per-file `xet-read-token` API call, then on listing the repo tree.
 - Tried: `HF_HUB_DISABLE_XET=1` (no token call per file), and `homeseek.hssd` waits 300 s and
   retries (up to 12 tries) on a 429 for both the listing and each file. A first version missed
-  the per-file 429, which `hf_hub_download` wraps in `LocalEntryNotFoundError`; the run stopped
-  with 675 MB done. The retry now looks through the exception's causes. Files already present at the
+  the per-file 429, which `hf_hub_download` wraps in `LocalEntryNotFoundError`, and the run stopped
+  part way. The retry now looks through the exception's causes. Files already present at the
   pinned commit cost no request, so a rerun resumes.
 - Result: fixed. Use `HF_HUB_DISABLE_XET=1` for HSSD downloads without a token.
 
