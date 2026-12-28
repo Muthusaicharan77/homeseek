@@ -3,6 +3,9 @@
 !/data/hssd/
 /data/hssd/*
 !/data/hssd/pilot_scenes.json
+!/data/glasses/
+/data/glasses/*
+!/data/glasses/catalog.json
 outputs/
 *.hdf5
 *.h5

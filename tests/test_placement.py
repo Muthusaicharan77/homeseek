@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from homeseek.geometry import yaw_to_habitat_quat
+from homeseek.glb import write_glb
 from homeseek.hssd import ObjectIndex
 from homeseek.placement import (
     Surface,
@@ -14,6 +15,7 @@ from homeseek.placement import (
     sample_placement,
     scene_surfaces,
 )
+from tests.test_glb import mesh_glb
 from tests.test_ply import binary_ply
 
 FOOTPRINT = (0.14, 0.15)
@@ -177,6 +179,18 @@ def test_scene_surfaces(tmp_path):
     assert [(s.furniture_instance, s.category) for s in every] == [
         (0, "shelves"), (1, "table"), (3, "")]
     assert len(every[1].triangles) == 4
+
+
+def test_support_glb_is_used_when_there_is_no_ply(tmp_path):
+    add_model(tmp_path, "ccc", [], receptacle={"position": [0, 0.5, 0]}, ply=False)
+    verts, faces = hab_rect(0.0)
+    gltf, data = mesh_glb(verts, [i for f in faces for i in f],
+                          node={"translation": [0, 0.25, 0]})
+    write_glb(tmp_path / "c" / "ccc.filteredSupportSurface.glb", gltf, data)
+    got = scene_surfaces({"object_instances": [instance("ccc")]}, tmp_path, INDEX, {"bed"})
+    assert [(s.furniture_instance, s.category) for s in got] == [(0, "bed")]
+    assert got[0].height() == pytest.approx(0.75)  # node 0.25 + receptacle 0.5
+    assert got[0].area() == pytest.approx(0.5)
 
 
 @pytest.mark.parametrize("scale,kept", [((-1, 1, 1), 2), ((1, 1, -1), 2), ((1, -1, 1), 0)])

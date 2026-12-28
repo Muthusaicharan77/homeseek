@@ -1,0 +1,10 @@
+{
+ "models_with_both": 285,
+ "bounds_differ_over_5mm_or_upward_area_over_2pct": 91,
+ "glb_files": 350,
+ "glb_files_undecodable": 0,
+ "models_compared_by_overlap": 273,
+ "height_tolerance_m": 0.01,
+ "share_of_models_with_over_90pct_of_glb_upward_area_on_ply": 0.985,
+ "share_of_models_with_over_90pct_of_ply_upward_area_on_glb": 0.788
+}

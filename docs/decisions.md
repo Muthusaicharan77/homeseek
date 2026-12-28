@@ -200,7 +200,8 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 
 ## 2026-12-28: support surfaces and glasses placement (plan 2)
 
-- Surfaces are HSSD's `*.filteredSupportSurface.ply` meshes, moved by each instance's scale,
+- Surfaces are HSSD's `*.filteredSupportSurface.ply` meshes, or the `.glb` of the same name where
+  there is no PLY, moved by each instance's scale,
   rotation and translation; only triangles with a normal z above 0.9 are kept. The 0.30 to 1.20 m
   height range is measured from the ground floor (world z = 0), so furniture upstairs gets no
   glasses.
@@ -209,9 +210,31 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Obstacles are axis-aligned boxes. The glasses are tested as a box 6 cm high; a box that ends
   within 5 mm of the surface is taken to be the surface itself and ignored, so a table's own box
   does not forbid its top.
-- Pilot homes (`results/02_glasses/surfaces.json`): 195 usable surfaces, 6 to 36 per home, so no
+- Pilot homes (`results/02_glasses/surfaces.json`): 217 usable surfaces, 7 to 40 per home, so no
   home is under the limit of 3. Usable means a 0.14 x 0.15 m footprint fits with no support
   surface within 0.25 m above; clutter is not counted.
 - Checked against what habitat-sim draws (`results/02_glasses/surface_check.json`): looking down
-  on 591 sampled placements, 445 see the surface within 1 cm, 146 see something lying on or over
-  it, and none sees nothing at that height.
+  on 658 sampled placements, 503 see the surface within 1 cm, 154 see something lying on or over
+  it, and 1 sees nothing at that height (see `docs/problems.md`).
+
+## 2026-12-28: glasses catalogue (plan 2)
+
+- Descriptions come from per-model attributes (frame colour, shape, rim, lens) read off renders
+  and checked by the author in full, not from a vision-language model: the spec's VLM step was
+  meant for thousands of models, and this catalogue has tens. Until that check, attributes are
+  taken from model names (`checked: false`).
+- Sources: HSSD's 3 eyeglasses models (CC BY-NC 4.0) and Objaverse (`objaverse==0.1.7` in the
+  laptop `hab` env), only LVIS `spectacles` and `sunglasses` under CC BY 4.0 or CC0 1.0. Counts are
+  in `results/02_glasses/glasses_import.json`: 222 eyewear models, 215 with a kept licence, 30
+  downloaded, 39 catalogue models with the recoloured variants, 19 distinct descriptions, 8 of
+  them sunglasses. Credits: `docs/credits.md`.
+- A recoloured variant takes its base model's licence and author and has source `tint:<base id>`.
+  Its frame loses the base colour texture so that the colour shows; see-through (BLEND) lens
+  materials are left as they are.
+- Meshes live outside the repository, in `<data>/{hssd,objaverse,tinted}/<model id>.glb`
+  (`catalog.model_path`), each with its own `.object_config.json`; HSSD's configs are not edited.
+  The uniform scale makes the largest horizontal extent 0.14 m (where the temples are longer than
+  the front is wide, the front is narrower than that).
+- `up` is the smallest extent; `front` (the lens side) is the end with more area along the
+  horizontal axis that is less mirror-symmetric. A rerun of the import keeps `up` / `front` of
+  existing configs and the attributes of checked models.

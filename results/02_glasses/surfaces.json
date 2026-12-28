@@ -22,8 +22,18 @@
  "homes": {
   "104348082_171512994": {
    "split": "train",
-   "usable": 10,
+   "usable": 13,
    "categories": {
+    "bed": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 3.43
+    },
+    "cabinet": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 2.13
+    },
     "chest_of_drawers": {
      "count": 4,
      "usable": 4,
@@ -45,19 +55,21 @@
      "area_m2": 2.31
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
-    "cabinet": 1
-   }
+   "instances_without_mesh": {}
   },
   "104862660_172226844": {
    "split": "train",
-   "usable": 11,
+   "usable": 14,
    "categories": {
+    "bed": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 2.89
+    },
     "cabinet": {
-     "count": 3,
-     "usable": 3,
-     "area_m2": 1.18
+     "count": 4,
+     "usable": 4,
+     "area_m2": 6.73
     },
     "chest_of_drawers": {
      "count": 2,
@@ -80,14 +92,11 @@
      "area_m2": 4.65
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
-    "cabinet": 1
-   }
+   "instances_without_mesh": {}
   },
   "107734119_175999935": {
    "split": "train",
-   "usable": 6,
+   "usable": 7,
    "categories": {
     "bench": {
      "count": 1,
@@ -95,9 +104,9 @@
      "area_m2": 0.4
     },
     "cabinet": {
-     "count": 2,
-     "usable": 2,
-     "area_m2": 1.32
+     "count": 3,
+     "usable": 3,
+     "area_m2": 4.75
     },
     "couch": {
      "count": 1,
@@ -115,15 +124,19 @@
      "area_m2": 0.89
     }
    },
-   "instances_without_ply": {
-    "cabinet": 1,
+   "instances_without_mesh": {
     "sink": 1
    }
   },
   "102816216": {
    "split": "train",
-   "usable": 23,
+   "usable": 24,
    "categories": {
+    "bed": {
+     "count": 2,
+     "usable": 1,
+     "area_m2": 2.69
+    },
     "cabinet": {
      "count": 10,
      "usable": 9,
@@ -150,24 +163,28 @@
      "area_m2": 5.47
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
+   "instances_without_mesh": {
     "sink": 1
    }
   },
   "108294573_176710113": {
    "split": "train",
-   "usable": 20,
+   "usable": 23,
    "categories": {
+    "bed": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 3.6
+    },
     "bench": {
      "count": 3,
      "usable": 2,
      "area_m2": 1.85
     },
     "cabinet": {
-     "count": 2,
-     "usable": 2,
-     "area_m2": 3.24
+     "count": 3,
+     "usable": 3,
+     "area_m2": 6.4
     },
     "chest_of_drawers": {
      "count": 2,
@@ -195,15 +212,17 @@
      "area_m2": 8.63
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
-    "cabinet": 1
-   }
+   "instances_without_mesh": {}
   },
   "107733912_175999623": {
    "split": "train",
-   "usable": 27,
+   "usable": 28,
    "categories": {
+    "bed": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 2.19
+    },
     "bench": {
      "count": 1,
      "usable": 1,
@@ -240,16 +259,20 @@
      "area_m2": 4.11
     }
    },
-   "instances_without_ply": {
-    "bed": 1,
+   "instances_without_mesh": {
     "counter": 1,
     "sink": 2
    }
   },
   "105515184_173104128": {
    "split": "val",
-   "usable": 25,
+   "usable": 27,
    "categories": {
+    "bed": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 3.41
+    },
     "cabinet": {
      "count": 10,
      "usable": 10,
@@ -276,16 +299,20 @@
      "area_m2": 6.48
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
+   "instances_without_mesh": {
     "cabinet": 1,
     "table": 2
    }
   },
   "108736737_177263406": {
    "split": "val",
-   "usable": 23,
+   "usable": 24,
    "categories": {
+    "bed": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 2.87
+    },
     "cabinet": {
      "count": 13,
      "usable": 13,
@@ -317,18 +344,21 @@
      "area_m2": 3.62
     }
    },
-   "instances_without_ply": {
-    "bed": 1
-   }
+   "instances_without_mesh": {}
   },
   "105515307_173104317": {
    "split": "test",
-   "usable": 14,
+   "usable": 17,
    "categories": {
-    "cabinet": {
+    "bed": {
      "count": 2,
      "usable": 2,
-     "area_m2": 0.73
+     "area_m2": 4.14
+    },
+    "cabinet": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 3.25
     },
     "chest_of_drawers": {
      "count": 3,
@@ -356,15 +386,17 @@
      "area_m2": 3.95
     }
    },
-   "instances_without_ply": {
-    "bed": 2,
-    "cabinet": 1
-   }
+   "instances_without_mesh": {}
   },
   "102816756": {
    "split": "test",
-   "usable": 36,
+   "usable": 40,
    "categories": {
+    "bed": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 13.86
+    },
     "cabinet": {
      "count": 6,
      "usable": 6,
@@ -396,10 +428,7 @@
      "area_m2": 7.49
     }
    },
-   "instances_without_ply": {
-    "bed": 4,
-    "table": 1
-   }
+   "instances_without_mesh": {}
   }
  }
 }

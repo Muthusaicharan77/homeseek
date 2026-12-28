@@ -167,11 +167,26 @@ Every problem met while building, with each attempted fix and its result.
 
 ## 2026-12-28: HSSD has no support-surface PLY for some furniture, including every pilot bed
 
-- Problem: some object configs name a receptacle mesh that exists only as GLB. In the pilot homes
-  (`instances_without_ply` in `results/02_glasses/surfaces.json`) that is 18 bed, 6 cabinet, 4
-  sink, 3 table and 1 counter instances, and no bed or sink gets a surface at all.
-- Tried: nothing yet. Reading the GLB receptacle meshes would need a GLB mesh reader.
-- Result: open. Glasses are placed on the furniture that has a PLY; none on beds or sinks.
+- Problem: some object configs name a receptacle mesh that exists only as GLB. With the PLY alone,
+  no bed in the pilot homes got a surface.
+- Tried: `homeseek/glb.py` reads the GLB triangles, and `scene_surfaces` falls back to
+  `*.filteredSupportSurface.glb` when the PLY is missing, with the same receptacle transform.
+- Result: fixed for beds (`results/02_glasses/surfaces.json`: 18 bed surfaces in 9 homes, 17
+  usable; 217 usable surfaces in all). Not for sinks: the 4 pilot sink instances have neither a
+  PLY nor a GLB support mesh (their models ship only the render mesh, collider and config), so
+  `instances_without_mesh` still lists them, with 1 counter, 1 cabinet and 2 tables.
+- Also seen: of the placements checked against habitat-sim's depth
+  (`results/02_glasses/surface_check.json`), 1 of 658, on a bed that has only the GLB, sees
+  nothing within 1 cm of the sampled height. Not fixed.
+
+## 2026-12-28: HSSD's support PLY and GLB of one model are not the same mesh
+
+- Problem: for the models that have both, the two differ in bounds or upward area for 91 of 285
+  (`results/02_glasses/support_mesh_compare.json`). The GLB's upward area usually lies on the
+  PLY's (over 90 % of it for 98.5 % of models), the reverse less often (78.8 %), so the GLB looks
+  like a filtered version of the PLY. The configs name the GLB.
+- Tried: nothing changed for models with a PLY; the GLB is only the fallback.
+- Result: open. Some surfaces taken from a PLY may include area HSSD's GLB leaves out.
 
 ## 2026-12-28: mirrored furniture turns the triangle winding around
 
@@ -187,3 +202,13 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: ignore boxes that end at the surface (fixes table tops only).
 - Result: open for the episode generator: it must leave the boxes of furniture that carries
   surfaces out of the obstacles, or use finer ones.
+
+## 2026-12-28: what an LVIS "glass" search returns, and what Objaverse names are worth
+
+- Problem: the LVIS names matching `glass|spectacle|sunglass` are mostly drinking glasses and
+  hourglasses, and the `spectacles` / `sunglasses` sets hold props, toys and packs too.
+- Tried: only `spectacles` and `sunglasses`, and 30 candidates picked by name, pinned in
+  `homeseek/tools/import_glasses.py`.
+- Result: all 30 load in habitat-sim, but nobody has looked at them yet. Every catalogue entry
+  has `checked: false`: attributes are guesses from names, and `up` / `front` come from the mesh
+  extents. Both are checked on the contact sheet.

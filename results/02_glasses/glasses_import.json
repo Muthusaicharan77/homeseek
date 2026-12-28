@@ -1,0 +1,57 @@
+{
+ "objaverse_version": "0.1.7",
+ "lvis_categories": {
+  "flute_glass": 18,
+  "glass_(drink_container)": 35,
+  "hand_glass": 17,
+  "hourglass": 25,
+  "shot_glass": 19,
+  "spectacles": 117,
+  "sunglasses": 105,
+  "wineglass": 101
+ },
+ "eyewear_models": 222,
+ "eyewear_licences": {
+  "by": 215,
+  "by-nc": 3,
+  "by-nc-sa": 2,
+  "by-sa": 2
+ },
+ "eyewear_licence_kept": 215,
+ "eyewear_licence_rejected": 7,
+ "candidates_downloaded": 30,
+ "candidates_rejected": {},
+ "catalogue_size": 39,
+ "models_by_source": {
+  "hssd": 3,
+  "objaverse": 30,
+  "tint": 6
+ },
+ "models_by_licence": {
+  "CC-BY-4.0": 36,
+  "CC-BY-NC-4.0 (HSSD)": 3
+ },
+ "distinct_descriptions": 19,
+ "sunglasses_descriptions": 8,
+ "descriptions": [
+  "the black aviator full-rim glasses",
+  "the black aviator full-rim sunglasses",
+  "the black cat-eye full-rim glasses",
+  "the black rectangular full-rim glasses",
+  "the black rectangular full-rim sunglasses",
+  "the black round full-rim glasses",
+  "the black round full-rim sunglasses",
+  "the blue rectangular full-rim sunglasses",
+  "the blue round full-rim glasses",
+  "the brown rectangular full-rim glasses",
+  "the brown rectangular full-rim sunglasses",
+  "the gold aviator full-rim sunglasses",
+  "the gold round full-rim glasses",
+  "the red cat-eye full-rim glasses",
+  "the red rectangular full-rim glasses",
+  "the silver aviator full-rim sunglasses",
+  "the silver rectangular full-rim glasses",
+  "the white rectangular full-rim glasses",
+  "the white rectangular full-rim sunglasses"
+ ]
+}

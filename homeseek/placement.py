@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 
 from homeseek.geometry import habitat_to_world
+from homeseek.glb import glb_triangles, read_glb
 from homeseek.hssd import ObjectIndex
 from homeseek.ply import read_ply
 
@@ -83,8 +84,8 @@ def _support_mesh(config_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray
     for key, default in (("up", (0, 1, 0)), ("front", (0, 0, -1))):
         if not np.allclose(config.get(key, default), default):
             raise ValueError(f"model {model_id}: {key} {config[key]} is not supported")
-    ply = config_path.with_name(model_id + SURFACE_MESH + ".ply")
-    if not ply.exists():
+    ply, glb = (config_path.with_name(model_id + SURFACE_MESH + ext) for ext in (".ply", ".glb"))
+    if not ply.exists() and not glb.exists():
         return None
     T = np.eye(4)
     for name, mesh in config.get("user_defined", {}).items():
@@ -92,7 +93,11 @@ def _support_mesh(config_path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray
         if stem == model_id + SURFACE_MESH:
             T = _transform(mesh.get("position", (0, 0, 0)), mesh.get("rotation", (1, 0, 0, 0)),
                            mesh.get("scale", (1, 1, 1)))
-    vertices, faces = read_ply(ply)
+    if ply.exists():
+        vertices, faces = read_ply(ply)
+    else:  # HSSD ships only the GLB for some models, among them beds and sinks
+        vertices = glb_triangles(*read_glb(glb)).reshape(-1, 3)
+        faces = np.arange(len(vertices)).reshape(-1, 3)
     return vertices, faces, T
 
 
@@ -105,8 +110,9 @@ def scene_surfaces(
 ) -> list:
     """One Surface per instance of these categories that has upward triangles inside z_range.
 
-    ``categories=None`` takes every instance, with or without a category. Instances whose model
-    has no ``*.filteredSupportSurface.ply`` give no surface (HSSD lacks it for some models).
+    ``categories=None`` takes every instance, with or without a category. The mesh is the model's
+    ``*.filteredSupportSurface.ply``, or the ``.glb`` of the same name where HSSD ships no PLY;
+    instances whose model has neither give no surface.
     """
     origin = scene_json.get("translation_origin", "asset_local")
     if origin != "asset_local":

@@ -1,0 +1,587 @@
+[
+ {
+  "model_id": "74719799dd6db4311fb6cb0a62f9e2892006e2b7",
+  "source": "hssd",
+  "licence": "CC-BY-NC-4.0 (HSSD)",
+  "author": "HSSD authors",
+  "url": "https://huggingface.co/datasets/hssd/hssd-hab",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "d2c0aeb28407ba01f6934b50e7078b6a7103f49a",
+  "source": "hssd",
+  "licence": "CC-BY-NC-4.0 (HSSD)",
+  "author": "HSSD authors",
+  "url": "https://huggingface.co/datasets/hssd/hssd-hab",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "e903b2fc42ecaa04ba1facfed58e4e7ae4795c51",
+  "source": "hssd",
+  "licence": "CC-BY-NC-4.0 (HSSD)",
+  "author": "HSSD authors",
+  "url": "https://huggingface.co/datasets/hssd/hssd-hab",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "00d1cb5aa82745228a3b764c97f867de",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "Kimppo",
+  "url": "https://sketchfab.com/3d-models/00d1cb5aa82745228a3b764c97f867de",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "97a01b34ff944f928e39fb947b1ed09d",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "liweideng",
+  "url": "https://sketchfab.com/3d-models/97a01b34ff944f928e39fb947b1ed09d",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "round",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "2db7e238fad644719a7d2d6237f4b177",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "maximkuzlin",
+  "url": "https://sketchfab.com/3d-models/2db7e238fad644719a7d2d6237f4b177",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "cat-eye",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "a9e9aef9d630407f9956eca64d54719e",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "iwanaidris",
+  "url": "https://sketchfab.com/3d-models/a9e9aef9d630407f9956eca64d54719e",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "cat-eye",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "a9de4519ecf84395a16f0852fbc1f058",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "eonmarketing",
+  "url": "https://sketchfab.com/3d-models/a9de4519ecf84395a16f0852fbc1f058",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "ecf02296184a4d8f99185f932c65dc28",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "mrdicktwink",
+  "url": "https://sketchfab.com/3d-models/ecf02296184a4d8f99185f932c65dc28",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "round",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "2dfdd57b93224b0cb2f72015deac0978",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "ReneeClaudeS",
+  "url": "https://sketchfab.com/3d-models/2dfdd57b93224b0cb2f72015deac0978",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "red",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "97ee5b77987b47d79e474d0668dabe54",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "ReneeClaudeS",
+  "url": "https://sketchfab.com/3d-models/97ee5b77987b47d79e474d0668dabe54",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "red",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "85acf3d110314662b2f502d868913538",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "TheDoctorWhoThe",
+  "url": "https://sketchfab.com/3d-models/85acf3d110314662b2f502d868913538",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "red",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "9eeebcf9bead483d8fdf200a068c7013",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "ie-niels",
+  "url": "https://sketchfab.com/3d-models/9eeebcf9bead483d8fdf200a068c7013",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "white",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "7b93e171b4914934aee65ac10d56d94e",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "ie-niels",
+  "url": "https://sketchfab.com/3d-models/7b93e171b4914934aee65ac10d56d94e",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "79423b5af040464495ebd44e5e9f6390",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "assetfactory",
+  "url": "https://sketchfab.com/3d-models/79423b5af040464495ebd44e5e9f6390",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "white",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "69d530f7e6bd45b9b3d9f16dae627348",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "assetfactory",
+  "url": "https://sketchfab.com/3d-models/69d530f7e6bd45b9b3d9f16dae627348",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "59d9581baffd46f7941a6188b77a18c6",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "miha_m",
+  "url": "https://sketchfab.com/3d-models/59d9581baffd46f7941a6188b77a18c6",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "brown",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "5594893683184664b166db8a28a55bc0",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "parth.mothrills",
+  "url": "https://sketchfab.com/3d-models/5594893683184664b166db8a28a55bc0",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "88fab00e70e642aa96aaa331289ed05f",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "effigy",
+  "url": "https://sketchfab.com/3d-models/88fab00e70e642aa96aaa331289ed05f",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "7f7155d68356435e916fa4b80b4468ca",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "dimitriusdeka",
+  "url": "https://sketchfab.com/3d-models/7f7155d68356435e916fa4b80b4468ca",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "gold",
+   "shape": "round",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "ebd73da0dd6f45e49a3c93212e5daf45",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "chrisworld",
+  "url": "https://sketchfab.com/3d-models/ebd73da0dd6f45e49a3c93212e5daf45",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "b989fd5beb7a4694a67ad4ec3ca31bbd",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "S4FIRA",
+  "url": "https://sketchfab.com/3d-models/b989fd5beb7a4694a67ad4ec3ca31bbd",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "round",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "c601af58d0874673ab9d2032863fa30a",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "ddeal",
+  "url": "https://sketchfab.com/3d-models/c601af58d0874673ab9d2032863fa30a",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "c3603763da7c41359f58f7943bf06ab6",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "cianurito",
+  "url": "https://sketchfab.com/3d-models/c3603763da7c41359f58f7943bf06ab6",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "b74c7b814fc646de8ec874abfc72d722",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "KeenanBabcock",
+  "url": "https://sketchfab.com/3d-models/b74c7b814fc646de8ec874abfc72d722",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "gold",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "66a185f373c944a68dc09ee3ff19ab0f",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "dustinmaxwell",
+  "url": "https://sketchfab.com/3d-models/66a185f373c944a68dc09ee3ff19ab0f",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "gold",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "3b69e3eaef614f76aaeb52ca451eeeb2",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "fatihmcnn",
+  "url": "https://sketchfab.com/3d-models/3b69e3eaef614f76aaeb52ca451eeeb2",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "d35bd3291ea5409db09c8bd6ab7acc4f",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "imperioame",
+  "url": "https://sketchfab.com/3d-models/d35bd3291ea5409db09c8bd6ab7acc4f",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "e4f348e98ceb45e3abc77da5b738f1b2",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "Sbell_Reality3D",
+  "url": "https://sketchfab.com/3d-models/e4f348e98ceb45e3abc77da5b738f1b2",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "727fcd6989e7473a9df1f23af9d21cbd",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "mrdicktwink",
+  "url": "https://sketchfab.com/3d-models/727fcd6989e7473a9df1f23af9d21cbd",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "silver",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "1b3ce0d47a7742619e959d729918a6b1",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "anthonywinchcombe",
+  "url": "https://sketchfab.com/3d-models/1b3ce0d47a7742619e959d729918a6b1",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "c64164760318411588b90671b76adb9c",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "somah37",
+  "url": "https://sketchfab.com/3d-models/c64164760318411588b90671b76adb9c",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "680d580873354071972160a3a9ee6659",
+  "source": "objaverse",
+  "licence": "CC-BY-4.0",
+  "author": "MVPberlin",
+  "url": "https://sketchfab.com/3d-models/680d580873354071972160a3a9ee6659",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "black",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "97a01b34ff944f928e39fb947b1ed09d-blue",
+  "source": "tint:97a01b34ff944f928e39fb947b1ed09d",
+  "licence": "CC-BY-4.0",
+  "author": "liweideng",
+  "url": "https://sketchfab.com/3d-models/97a01b34ff944f928e39fb947b1ed09d",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "blue",
+   "shape": "round",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "2db7e238fad644719a7d2d6237f4b177-red",
+  "source": "tint:2db7e238fad644719a7d2d6237f4b177",
+  "licence": "CC-BY-4.0",
+  "author": "maximkuzlin",
+  "url": "https://sketchfab.com/3d-models/2db7e238fad644719a7d2d6237f4b177",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "red",
+   "shape": "cat-eye",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "7b93e171b4914934aee65ac10d56d94e-brown",
+  "source": "tint:7b93e171b4914934aee65ac10d56d94e",
+  "licence": "CC-BY-4.0",
+  "author": "ie-niels",
+  "url": "https://sketchfab.com/3d-models/7b93e171b4914934aee65ac10d56d94e",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "brown",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "3b69e3eaef614f76aaeb52ca451eeeb2-silver",
+  "source": "tint:3b69e3eaef614f76aaeb52ca451eeeb2",
+  "licence": "CC-BY-4.0",
+  "author": "fatihmcnn",
+  "url": "https://sketchfab.com/3d-models/3b69e3eaef614f76aaeb52ca451eeeb2",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "silver",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "clear"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "00d1cb5aa82745228a3b764c97f867de-gold",
+  "source": "tint:00d1cb5aa82745228a3b764c97f867de",
+  "licence": "CC-BY-4.0",
+  "author": "Kimppo",
+  "url": "https://sketchfab.com/3d-models/00d1cb5aa82745228a3b764c97f867de",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "gold",
+   "shape": "aviator",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ },
+ {
+  "model_id": "c601af58d0874673ab9d2032863fa30a-blue",
+  "source": "tint:c601af58d0874673ab9d2032863fa30a",
+  "licence": "CC-BY-4.0",
+  "author": "ddeal",
+  "url": "https://sketchfab.com/3d-models/c601af58d0874673ab9d2032863fa30a",
+  "width_m": 0.14,
+  "attributes": {
+   "frame_colour": "blue",
+   "shape": "rectangular",
+   "frame": "full-rim",
+   "lens": "tinted"
+  },
+  "checked": false
+ }
+]

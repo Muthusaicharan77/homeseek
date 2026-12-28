@@ -46,18 +46,19 @@ def summarise(scene: dict, objects_dir: Path, index: ObjectIndex) -> dict:
     for row in categories.values():
         row["area_m2"] = round(row["area_m2"], 2)
 
-    # instances of allowed categories whose model has no support-surface PLY at all
-    no_ply: dict = {}
-    have = {p.name.split(".")[0] for p in objects_dir.rglob("*.filteredSupportSurface.ply")}
+    # instances of allowed categories whose model has no support-surface mesh at all
+    no_mesh: dict = {}
+    have = {p.name.split(".")[0] for ext in ("ply", "glb")
+            for p in objects_dir.rglob(f"*.filteredSupportSurface.{ext}")}
     for instance in scene["object_instances"]:
         model_id = instance["template_name"]
         category = index.category(model_id)
         if category in CATEGORIES and model_id not in have:
-            no_ply[category] = no_ply.get(category, 0) + 1
+            no_mesh[category] = no_mesh.get(category, 0) + 1
     return {
         "usable": sum(r["usable"] for r in categories.values()),
         "categories": dict(sorted(categories.items())),
-        "instances_without_ply": dict(sorted(no_ply.items())),
+        "instances_without_mesh": dict(sorted(no_mesh.items())),
     }
 
 

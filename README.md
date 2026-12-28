@@ -9,6 +9,7 @@ This is a simulation project; not deployed on a physical robot. Work in progress
 - [Design](docs/spec.md)
 - [Decisions](docs/decisions.md)
 - [Problems and fixes](docs/problems.md)
+- [Credits for the glasses models](docs/credits.md)
 
 Own code is MIT licensed, except `homeseek/third_party/navdp_derived/`, which is adapted from
 [NavDP](https://github.com/InternRobotics/NavDP) and stays under CC BY-NC-SA 4.0 (see its
