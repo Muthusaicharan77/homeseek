@@ -290,5 +290,7 @@ Every problem met while building, with each attempted fix and its result.
   placement attempts gave 366 spots without room, 364 spots under another surface, 1270 spots not
   seen, 0 episodes (`results/02_glasses/episodes_summary.json`). The test split therefore has 20
   episodes from one home instead of 40 from two.
-- Tried: nothing beyond the door fix; which object closes the passage is not known yet.
-- Result: open. Options: find and take out the blocking object, or pick another test home.
+- Tried: nothing beyond the door fix; which object closes the passage is not known.
+- Result: resolved by a swap: the home is excluded (`data/hssd/pilot_scenes.json`) and replaced
+  by 102817200, the next test-split scene in sha1 order, which gives 20 episodes
+  (`results/02_glasses/episodes_summary.json`).

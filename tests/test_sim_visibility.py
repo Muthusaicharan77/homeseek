@@ -121,7 +121,7 @@ def test_placed_again_in_a_fresh_home_every_object_is_seen(generated, surfaces, 
     """Positions from the file put every pair where the generator did (Review Focus 4), clear of
     each other (1), visible from the start's island (2); moves follow the rules (3)."""
     from homeseek.sim.home import Home
-    from homeseek.sim.visibility import visible_from
+    from homeseek.sim.visibility import move_geodesic, visible_from
 
     home = Home(HSSD, SCENE)
     try:
@@ -150,9 +150,13 @@ def test_placed_again_in_a_fresh_home_every_object_is_seen(generated, surfaces, 
                 home.move(ids["target"], e.move.new_position, e.move.new_yaw)
                 after = visible_from(home, ids["target"], e.move.new_position, island)
                 assert after is not None, e.episode_id
-                g = home.geodesic(seen["target"][0], after[0])
+                g = move_geodesic(home, e.target.position, e.move.new_position, island)
+                straight = float(np.linalg.norm(np.subtract(e.move.new_position,
+                                                            e.target.position)))
+                assert straight >= 3.0 and g >= 3.0, (e.episode_id, straight, g)
                 assert valid_move(owner(e.target.position, surfaces),
-                                  owner(e.move.new_position, surfaces), g), (e.episode_id, g)
+                                  owner(e.move.new_position, surfaces), g,
+                                  straight_m=straight), (e.episode_id, g)
             for i in ids.values():
                 home.remove(i)
     finally:

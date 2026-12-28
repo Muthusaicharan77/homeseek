@@ -13,7 +13,10 @@
   "108736737_177263406"
  ],
  "test": [
-  "105515307_173104317",
+  "102817200",
   "102816756"
- ]
+ ],
+ "excluded": {
+  "105515307_173104317": "test home replaced 2026-12-28 by 102817200, the next test-split scene in sha1 order: furniture splits its ground floor into 12 navmesh islands and it gave 0 glasses episodes (docs/problems.md)"
+ }
 }

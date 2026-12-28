@@ -26,6 +26,12 @@ def test_a_move_needs_other_furniture_and_distance():
     assert valid_move(3, 7, 2.0, min_m=1.5)
 
 
+def test_a_move_also_needs_straight_line_distance():
+    assert valid_move(3, 7, 4.0, straight_m=3.0)
+    assert not valid_move(3, 7, 4.0, straight_m=2.31)  # far on foot, close as the crow flies
+    assert not valid_move(3, 7, 2.5, straight_m=5.0)
+
+
 def test_start_distance_window():
     assert start_ok(3.0) and start_ok(25.0) and start_ok(10.0)
     assert not start_ok(2.9) and not start_ok(25.1)

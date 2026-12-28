@@ -16,9 +16,15 @@ START_M = (3.0, 25.0)  # geodesic distance from the start to the target's approa
 
 
 def valid_move(old_surface: int, new_surface: int, geodesic_m: float,
-               min_m: float = MIN_MOVE_M) -> bool:
-    """A move after first sight goes to other furniture, at least ``min_m`` away on foot."""
-    return old_surface != new_surface and math.isfinite(geodesic_m) and geodesic_m >= min_m
+               min_m: float = MIN_MOVE_M, straight_m: float = math.inf) -> bool:
+    """A move after first sight goes to other furniture, at least ``min_m`` away on foot and,
+    if ``straight_m`` (straight-line distance between the places) is given, in a straight line.
+
+    ``geodesic_m`` should be a lower bound of the walk between the places, e.g. the shortest
+    geodesic over all pairs of their approach points.
+    """
+    return (old_surface != new_surface and math.isfinite(geodesic_m) and geodesic_m >= min_m
+            and straight_m >= min_m)
 
 
 def start_ok(geodesic_to_approach_m: float, lo: float = START_M[0],

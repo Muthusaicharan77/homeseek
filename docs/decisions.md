@@ -305,14 +305,23 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   After all pairs are in, the target's best view is searched again and every look-alike must
   still show 40 pixels from its own best point.
 - Start: a random point on the largest island, 3 to 25 m on foot from the target's best approach
-  point. Move (every second episode): to other furniture, with the geodesic distance between the
-  old and the new best approach point at least 3 m, the new place visible as above.
+  point. Move (every second episode): to other furniture, at least 3 m from the old place in a
+  straight line and at least 3 m on foot, the new place visible as above. The distance on foot is
+  the shortest geodesic over all pairs of approach points (on the start's island) of the old and
+  the new place, a lower bound of the walk between them; the best-view points alone could sit up
+  to 1 m from their places on the far sides and overstate it by about 2 m (review of Task 5).
+- The moved flag goes by the episodes a home has produced (`moved_group(len(episodes))`), not by
+  the index, so that exactly half of each home's episodes move even when indices are skipped.
+  The stored seed alone therefore does not reproduce the flag; the episode's `move` field does.
 - Seeds: episode index i uses `random.Random(2 * 1000 + i)`; home k of `pilot_scenes.json`
   (train, val, test order) draws indices from k * 100. The same indices in every home would draw
   the same target sequence in every home: 20 indices cover only part of the 35 models.
 - An index whose pairs fail 20 placement attempts each (or that finds no start) is skipped and
   counted; a home keeps drawing indices (at most 100) until it has 20 episodes.
-- The pilot set `data/episodes/pilot.jsonl`: 180 episodes, 120 train, 40 val, 20 test, half of
-  each split with a move (`results/02_glasses/episodes_summary.json`). One test home gave none
-  (`docs/problems.md`). It was generated before the author checked the catalogue's attributes;
-  re-run `python -m homeseek.tools.make_episodes` after the check (same seed, same command).
+- Test home 105515307_173104317 gave no episodes (`docs/problems.md`) and was replaced by
+  102817200, the next test-split scene in sha1 order (the pilot pick rule), which gave 20; the
+  replaced home is listed under `excluded` in `data/hssd/pilot_scenes.json` and the new one takes
+  its place in the list (so it draws the indices 800 to 899).
+- The pilot set `data/episodes/pilot.jsonl`: 200 episodes, 120 train, 40 val, 40 test, half of
+  each split with a move (`results/02_glasses/episodes_summary.json`). It was generated before
+  the author checked the catalogue's attributes; re-run `python -m homeseek.tools.make_episodes` after the check (same seed, same command).

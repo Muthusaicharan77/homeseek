@@ -67,3 +67,11 @@ def visible_from(home: Any, obj_id: int, position: Any, start_island: int,
         if px > best_px:
             best, best_px = (point, yaw), px
     return best
+
+
+def move_geodesic(home: Any, old_position: Any, new_position: Any, island: int) -> float:
+    """Shortest navmesh distance over all pairs of approach points (on ``island``) of the two
+    places: a lower bound of the walk from one place to the other; inf if either has none."""
+    old = [p for p in approach_points(home, old_position) if home.island(p) == island]
+    new = [p for p in approach_points(home, new_position) if home.island(p) == island]
+    return min((home.geodesic(a, b) for a in old for b in new), default=math.inf)

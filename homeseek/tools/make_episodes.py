@@ -12,7 +12,8 @@ from the catalogue with 1-3 look-alikes (``distractors_for``); every pair lies o
 surface (its own footprint over the triangles, clear of the scene's object boxes and of the pairs
 already placed, nothing above it within 0.25 m) and is seen with at least 40 pixels from a
 navigable point within 1 m on the start's island. Every second episode moves its target after
-first sight to other furniture at least 3 m away on foot, also seen from that island.
+first sight to other furniture at least 3 m away both in a straight line and on foot (shortest
+geodesic between any approach points of the two places), also seen from that island.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ import numpy as np
 from homeseek.catalog import GlassesModel, description, distractors_for, load_catalog
 from homeseek.episode import Episode, MoveEvent, ObjectPlacement, Pose2D, save_episodes
 from homeseek.episode_rules import (
+    MIN_MOVE_M,
     distractor_count,
     footprint_xy,
     moved_group,
@@ -130,7 +132,7 @@ class _Generator:
             view = visible_from(self.home, obj, position, self.island, MIN_PX)
             if view is None:
                 st["unseen"] += 1
-            elif accept is not None and not accept(surface, view):
+            elif accept is not None and not accept(surface, position, view):
                 st["move_rejected"] += 1
             else:
                 st["placed"] += 1
@@ -144,7 +146,7 @@ class _Generator:
 
     def episode(self, scene_id: str, catalog: list, index: int, seed: int,
                 moved: bool) -> Episode | None:
-        from homeseek.sim.visibility import pixels_from, visible_from
+        from homeseek.sim.visibility import move_geodesic, pixels_from, visible_from
 
         home, st = self.home, self.stats
         episode_seed = seed * 1000 + index
@@ -168,10 +170,13 @@ class _Generator:
                 return None
             move = None
             if moved:
-                def accept(surface, view):
-                    g = home.geodesic(t.view[0], view[0])
+                def accept(surface, position, view):
+                    straight = float(np.linalg.norm(position - t.position))
+                    if straight < MIN_MOVE_M:  # cheap test first
+                        return False
+                    g = move_geodesic(home, t.position, position, self.island)
                     return valid_move(t.surface.furniture_instance,
-                                      surface.furniture_instance, g)
+                                      surface.furniture_instance, g, straight_m=straight)
 
                 m = self.place(target, rng, placed[1:], exclude={t.surface.furniture_instance},
                                obj=t.obj, accept=accept)

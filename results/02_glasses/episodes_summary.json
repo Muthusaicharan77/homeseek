@@ -6,7 +6,7 @@
  "max_attempts_per_pair": 20,
  "catalogue_models": 35,
  "catalogue_checked": 0,
- "episodes": 180,
+ "episodes": 200,
  "splits": {
   "train": {
    "homes": 6,
@@ -14,20 +14,20 @@
    "moved_share": 0.5,
    "distractors": {
     "1": 33,
-    "2": 44,
-    "3": 43
+    "2": 45,
+    "3": 42
    },
    "target_furniture": {
     "bed": 10,
     "bench": 2,
-    "cabinet": 34,
+    "cabinet": 35,
     "chest_of_drawers": 8,
     "couch": 16,
     "counter": 20,
     "stand": 6,
-    "table": 24
+    "table": 23
    },
-   "skipped": 0
+   "skipped": 1
   },
   "val": {
    "homes": 2,
@@ -51,21 +51,24 @@
   },
   "test": {
    "homes": 2,
-   "episodes": 20,
+   "episodes": 40,
    "moved_share": 0.5,
    "distractors": {
-    "1": 9,
-    "2": 4,
-    "3": 7
+    "1": 18,
+    "2": 10,
+    "3": 12
    },
    "target_furniture": {
-    "bed": 6,
+    "bed": 7,
+    "bench": 2,
+    "cabinet": 1,
     "chest_of_drawers": 3,
-    "couch": 4,
-    "counter": 6,
-    "stand": 1
+    "couch": 6,
+    "counter": 9,
+    "stand": 7,
+    "table": 5
    },
-   "skipped": 100
+   "skipped": 0
   }
  },
  "homes": {
@@ -82,7 +85,7 @@
    "start_failed": 0,
    "split": "train",
    "first_index": 0,
-   "seconds": 39.2,
+   "seconds": 40.1,
    "target_furniture": {
     "bed": 10,
     "chest_of_drawers": 3,
@@ -112,7 +115,7 @@
    "start_failed": 0,
    "split": "train",
    "first_index": 100,
-   "seconds": 44.0,
+   "seconds": 46.6,
    "target_furniture": {
     "cabinet": 6,
     "chest_of_drawers": 4,
@@ -140,7 +143,7 @@
    "start_failed": 0,
    "split": "train",
    "first_index": 200,
-   "seconds": 44.9,
+   "seconds": 45.0,
    "target_furniture": {
     "cabinet": 11,
     "couch": 2,
@@ -156,27 +159,28 @@
   },
   "102816216": {
    "episodes": 20,
-   "skipped": 0,
-   "attempts": 192,
-   "placed": 71,
-   "no_spot": 21,
-   "blocked": 20,
-   "unseen": 78,
-   "move_rejected": 2,
+   "skipped": 1,
+   "attempts": 221,
+   "placed": 74,
+   "no_spot": 29,
+   "blocked": 24,
+   "unseen": 89,
+   "move_rejected": 5,
    "hidden_later": 0,
    "start_failed": 0,
    "split": "train",
    "first_index": 300,
-   "seconds": 41.5,
+   "seconds": 45.2,
    "target_furniture": {
-    "cabinet": 9,
-    "table": 11
+    "cabinet": 10,
+    "table": 10
    },
    "moved_to_furniture": {
-    "cabinet": 6,
-    "table": 4
+    "cabinet": 3,
+    "counter": 1,
+    "table": 6
    },
-   "placement_success": 0.37
+   "placement_success": 0.335
   },
   "108294573_176710113": {
    "episodes": 20,
@@ -191,7 +195,7 @@
    "start_failed": 0,
    "split": "train",
    "first_index": 400,
-   "seconds": 47.3,
+   "seconds": 48.9,
    "target_furniture": {
     "bench": 1,
     "cabinet": 8,
@@ -211,17 +215,17 @@
   "107733912_175999623": {
    "episodes": 20,
    "skipped": 0,
-   "attempts": 141,
+   "attempts": 145,
    "placed": 68,
    "no_spot": 42,
    "blocked": 2,
-   "unseen": 27,
-   "move_rejected": 2,
+   "unseen": 28,
+   "move_rejected": 5,
    "hidden_later": 0,
    "start_failed": 0,
    "split": "train",
    "first_index": 500,
-   "seconds": 46.4,
+   "seconds": 49.6,
    "target_furniture": {
     "bench": 1,
     "couch": 7,
@@ -230,11 +234,12 @@
    },
    "moved_to_furniture": {
     "bench": 1,
-    "couch": 5,
+    "cabinet": 1,
+    "couch": 4,
     "counter": 2,
     "table": 2
    },
-   "placement_success": 0.482
+   "placement_success": 0.469
   },
   "105515184_173104128": {
    "episodes": 20,
@@ -249,7 +254,7 @@
    "start_failed": 0,
    "split": "val",
    "first_index": 600,
-   "seconds": 46.5,
+   "seconds": 47.8,
    "target_furniture": {
     "bed": 4,
     "cabinet": 3,
@@ -270,17 +275,17 @@
   "108736737_177263406": {
    "episodes": 20,
    "skipped": 0,
-   "attempts": 123,
+   "attempts": 126,
    "placed": 69,
-   "no_spot": 19,
-   "blocked": 22,
+   "no_spot": 20,
+   "blocked": 23,
    "unseen": 9,
-   "move_rejected": 4,
+   "move_rejected": 5,
    "hidden_later": 0,
    "start_failed": 0,
    "split": "val",
    "first_index": 700,
-   "seconds": 40.2,
+   "seconds": 41.8,
    "target_furniture": {
     "bed": 1,
     "cabinet": 10,
@@ -291,46 +296,58 @@
    },
    "moved_to_furniture": {
     "bed": 2,
-    "cabinet": 2,
+    "cabinet": 3,
     "couch": 1,
-    "counter": 1,
     "stand": 1,
     "table": 3
    },
-   "placement_success": 0.561
+   "placement_success": 0.548
   },
-  "105515307_173104317": {
-   "episodes": 0,
-   "skipped": 100,
-   "attempts": 2000,
-   "placed": 0,
-   "no_spot": 366,
-   "blocked": 364,
-   "unseen": 1270,
-   "move_rejected": 0,
+  "102817200": {
+   "episodes": 20,
+   "skipped": 0,
+   "attempts": 110,
+   "placed": 66,
+   "no_spot": 24,
+   "blocked": 1,
+   "unseen": 13,
+   "move_rejected": 6,
    "hidden_later": 0,
    "start_failed": 0,
    "split": "test",
    "first_index": 800,
-   "seconds": 58.9,
-   "target_furniture": {},
-   "moved_to_furniture": {},
-   "placement_success": 0.0
+   "seconds": 65.5,
+   "target_furniture": {
+    "bed": 1,
+    "bench": 2,
+    "cabinet": 1,
+    "couch": 2,
+    "counter": 3,
+    "stand": 6,
+    "table": 5
+   },
+   "moved_to_furniture": {
+    "couch": 3,
+    "counter": 2,
+    "stand": 2,
+    "table": 3
+   },
+   "placement_success": 0.6
   },
   "102816756": {
    "episodes": 20,
    "skipped": 0,
-   "attempts": 120,
+   "attempts": 121,
    "placed": 68,
    "no_spot": 11,
    "blocked": 11,
    "unseen": 30,
-   "move_rejected": 0,
+   "move_rejected": 1,
    "hidden_later": 0,
    "start_failed": 0,
    "split": "test",
    "first_index": 900,
-   "seconds": 51.4,
+   "seconds": 52.2,
    "target_furniture": {
     "bed": 6,
     "chest_of_drawers": 3,
@@ -343,15 +360,12 @@
     "chest_of_drawers": 1,
     "couch": 2,
     "counter": 1,
-    "stand": 1,
-    "table": 3
+    "table": 4
    },
-   "placement_success": 0.567
+   "placement_success": 0.562
   }
  },
- "low_yield_homes": [
-  "105515307_173104317"
- ],
+ "low_yield_homes": [],
  "example_episode": "104348082_171512994_0001",
- "run_seconds": 460.2
+ "run_seconds": 482.7
 }
