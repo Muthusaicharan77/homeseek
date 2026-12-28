@@ -63,3 +63,15 @@ Every problem met while building, with each attempted fix and its result.
   Radeon Vega 8 is not ("unable to find CUDA device 0 among 2 EGL devices").
 - Fix: `gpu_device_id = -1` when the NVIDIA EGL library is absent. Then Mesa's radeonsi renders it:
   184 RGB-D fps at 256x256, 94.5 at 640x480, scene load 1.4 s, 61 of 61 objects.
+
+## 2026-12-28: feasibility run 3 (last attempt) passed
+
+- Before pushing, the model probe (it had never run before) was checked on CPU on the laptop with
+  Python 3.13 and torch 2.16, the same Python as Kaggle's image: both checkpoints loaded and the
+  NavDP training step ran. This needed a `--device cpu` option (commit 784ad6a).
+- Kaggle version 3 (commit 784ad6a) completed with every probe passing, in 261 s
+  (`results/00_feasibility/RUN.md`).
+- Seen: `hssd_download_mb` is 37.7 on Kaggle and 15.3 on the laptop for the same 150 files. The
+  probe sums every file under the output folder, and that probably includes huggingface_hub's
+  `.cache` folder on Kaggle. Not checked; it does not affect the other numbers.
+- Result: fixed; there is no open problem from this run.

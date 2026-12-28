@@ -86,3 +86,18 @@ an x86 Ubuntu laptop with everything on an external ext4 drive; PPO training, Na
 large evaluations stay on the Kaggle T4. Setup: `docs/laptop_setup.md`. The go/no-go thresholds
 still come from the T4 run, since that is where training happens. The probes read `HF_TOKEN` from
 the environment when it is set, so the same code downloads HSSD on the laptop.
+
+## 2026-12-28: feasibility go / no-go (results/00_feasibility/)
+
+- Habitat-sim: **go**. On the T4, `rgbd_fps_256x256` = 498.3, against a threshold of 200. The
+  laptop gets 182.4, below 200, but training runs on Kaggle, so the laptop figure only sets how
+  fast local debugging and the demo run.
+- Bridge: **go**. On the laptop, where the ROS 2 stack runs, `bridge_depth_hz` = 340.5
+  (`two_env_zmq`, 200 of 200, p95 latency 3.07 ms), against a threshold of 10. The T4 gets 862.1.
+- Stage B: **candidate**. On the T4, NavDP `train_step_mem_gb` = 2.195 at batch 8, against a
+  threshold of 14. This is fp32, one AdamW step, with the depth encoder trainable.
+- The bridge is `two_env_zmq`: habitat-sim (Python 3.9) and RoboStack Jazzy rclpy (3.11 / 3.12 /
+  3.14) cannot share one environment (the dry-run solve fails on `python_abi`).
+- Both NavDP checkpoints come from `InternRobotics/X-NavDP@7cee38a`: `navdp_pretrain.ckpt` and
+  `x-navdp_posttrain.ckpt`. Both load with 0 missing keys. Inference on the T4: NavDP 270 ms
+  (16 samples, 0.61 GB), X-NavDP 428 ms (8 samples, guided, 1.11 GB).
