@@ -193,6 +193,28 @@ def test_support_glb_is_used_when_there_is_no_ply(tmp_path):
     assert got[0].area() == pytest.approx(0.5)
 
 
+def write_support_glb(objects_dir, model_id, y):
+    verts, faces = hab_rect(y)
+    gltf, data = mesh_glb(verts, [i for f in faces for i in f])
+    write_glb(objects_dir / model_id[0] / f"{model_id}.filteredSupportSurface.glb", gltf, data)
+
+
+def test_the_glb_the_config_names_wins_over_the_ply(tmp_path):
+    add_model(tmp_path, "aaa", [0.5])  # PLY at 0.5 m
+    write_support_glb(tmp_path, "aaa", 0.75)  # the GLB the config names, at 0.75 m
+    got = scene_surfaces({"object_instances": [instance("aaa")]}, tmp_path, INDEX, {"table"})
+    assert got[0].height() == pytest.approx(0.75)
+
+
+def test_the_ply_is_used_when_the_config_names_no_support_glb(tmp_path):
+    add_model(tmp_path, "aaa", [0.5])
+    write_support_glb(tmp_path, "aaa", 0.75)
+    config = tmp_path / "a" / "aaa.object_config.json"
+    config.write_text(json.dumps({"up": [0, 1, 0], "front": [0, 0, -1]}))
+    got = scene_surfaces({"object_instances": [instance("aaa")]}, tmp_path, INDEX, {"table"})
+    assert got[0].height() == pytest.approx(0.5)
+
+
 @pytest.mark.parametrize("scale,kept", [((-1, 1, 1), 2), ((1, 1, -1), 2), ((1, -1, 1), 0)])
 def test_mirrored_instances_keep_their_upward_faces(tmp_path, scale, kept):
     add_model(tmp_path, "aaa", [0.75])

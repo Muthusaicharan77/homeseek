@@ -176,8 +176,8 @@ Every problem met while building, with each attempted fix and its result.
   PLY nor a GLB support mesh (their models ship only the render mesh, collider and config), so
   `instances_without_mesh` still lists them, with 1 counter, 1 cabinet and 2 tables.
 - Also seen: of the placements checked against habitat-sim's depth
-  (`results/02_glasses/surface_check.json`), 1 of 658, on a bed that has only the GLB, sees
-  nothing within 1 cm of the sampled height. Not fixed.
+  (`results/02_glasses/surface_check.json`), 1 of 658, on a bed that has only the GLB, saw
+  nothing within 1 cm of the sampled height (2 of 658 after the GLB preference). Not fixed.
 
 ## 2026-12-28: HSSD's support PLY and GLB of one model are not the same mesh
 
@@ -185,8 +185,14 @@ Every problem met while building, with each attempted fix and its result.
   (`results/02_glasses/support_mesh_compare.json`). The GLB's upward area usually lies on the
   PLY's (over 90 % of it for 98.5 % of models), the reverse less often (78.8 %), so the GLB looks
   like a filtered version of the PLY. The configs name the GLB.
-- Tried: nothing changed for models with a PLY; the GLB is only the fallback.
-- Result: open. Some surfaces taken from a PLY may include area HSSD's GLB leaves out.
+- Tried: first, nothing changed for models with a PLY; the GLB was only the fallback. Then
+  (Task 4) the GLB the object config names comes first, the PLY only where the config names none.
+- Result: decided for the GLB. Usable surfaces stayed at 217, the couch area fell from 47.1 to
+  36.6 m2 (`results/02_glasses/surfaces.json`). The habitat-sim check got slightly worse: 491 of
+  658 placements see the surface within 1 cm (503 before), 165 see something on or over it (154),
+  2 see nothing (1) (`results/02_glasses/surface_check.json`); the samples fall on other places,
+  so this is not a like-for-like comparison. Cushions and clutter on couches are the likely
+  "something above"; open: the obstacle boxes of Task 5 must keep glasses off them.
 
 ## 2026-12-28: mirrored furniture turns the triangle winding around
 

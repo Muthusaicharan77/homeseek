@@ -42,7 +42,7 @@
     "couch": {
      "count": 1,
      "usable": 1,
-     "area_m2": 3.86
+     "area_m2": 3.71
     },
     "counter": {
      "count": 1,
@@ -79,7 +79,7 @@
     "couch": {
      "count": 1,
      "usable": 1,
-     "area_m2": 3.89
+     "area_m2": 3.39
     },
     "stand": {
      "count": 1,
@@ -111,7 +111,7 @@
     "couch": {
      "count": 1,
      "usable": 1,
-     "area_m2": 1.82
+     "area_m2": 0.87
     },
     "counter": {
      "count": 1,
@@ -130,7 +130,7 @@
   },
   "102816216": {
    "split": "train",
-   "usable": 24,
+   "usable": 23,
    "categories": {
     "bed": {
      "count": 2,
@@ -140,7 +140,7 @@
     "cabinet": {
      "count": 10,
      "usable": 9,
-     "area_m2": 4.79
+     "area_m2": 4.78
     },
     "chest_of_drawers": {
      "count": 4,
@@ -149,8 +149,8 @@
     },
     "couch": {
      "count": 2,
-     "usable": 2,
-     "area_m2": 7.3
+     "usable": 1,
+     "area_m2": 5.02
     },
     "counter": {
      "count": 1,
@@ -160,7 +160,7 @@
     "table": {
      "count": 7,
      "usable": 7,
-     "area_m2": 5.47
+     "area_m2": 5.45
     }
    },
    "instances_without_mesh": {
@@ -169,7 +169,7 @@
   },
   "108294573_176710113": {
    "split": "train",
-   "usable": 23,
+   "usable": 24,
    "categories": {
     "bed": {
      "count": 2,
@@ -178,13 +178,13 @@
     },
     "bench": {
      "count": 3,
-     "usable": 2,
-     "area_m2": 1.85
+     "usable": 3,
+     "area_m2": 2.14
     },
     "cabinet": {
      "count": 3,
      "usable": 3,
-     "area_m2": 6.4
+     "area_m2": 6.39
     },
     "chest_of_drawers": {
      "count": 2,
@@ -194,7 +194,7 @@
     "couch": {
      "count": 1,
      "usable": 1,
-     "area_m2": 2.25
+     "area_m2": 2.12
     },
     "counter": {
      "count": 1,
@@ -209,7 +209,7 @@
     "table": {
      "count": 11,
      "usable": 11,
-     "area_m2": 8.63
+     "area_m2": 8.53
     }
    },
    "instances_without_mesh": {}
@@ -231,7 +231,7 @@
     "cabinet": {
      "count": 8,
      "usable": 7,
-     "area_m2": 3.06
+     "area_m2": 3.05
     },
     "chest_of_drawers": {
      "count": 4,
@@ -241,7 +241,7 @@
     "couch": {
      "count": 4,
      "usable": 4,
-     "area_m2": 4.57
+     "area_m2": 4.01
     },
     "counter": {
      "count": 3,
@@ -251,7 +251,7 @@
     "stand": {
      "count": 2,
      "usable": 2,
-     "area_m2": 0.67
+     "area_m2": 0.66
     },
     "table": {
      "count": 6,
@@ -276,7 +276,7 @@
     "cabinet": {
      "count": 10,
      "usable": 10,
-     "area_m2": 3.66
+     "area_m2": 3.63
     },
     "chest_of_drawers": {
      "count": 2,
@@ -286,7 +286,7 @@
     "couch": {
      "count": 4,
      "usable": 4,
-     "area_m2": 6.41
+     "area_m2": 4.57
     },
     "counter": {
      "count": 2,
@@ -316,7 +316,7 @@
     "cabinet": {
      "count": 13,
      "usable": 13,
-     "area_m2": 6.43
+     "area_m2": 6.62
     },
     "chest_of_drawers": {
      "count": 3,
@@ -326,7 +326,7 @@
     "couch": {
      "count": 1,
      "usable": 1,
-     "area_m2": 3.34
+     "area_m2": 1.98
     },
     "counter": {
      "count": 1,
@@ -368,7 +368,7 @@
     "couch": {
      "count": 2,
      "usable": 2,
-     "area_m2": 5.04
+     "area_m2": 4.35
     },
     "counter": {
      "count": 3,
@@ -400,7 +400,7 @@
     "cabinet": {
      "count": 6,
      "usable": 6,
-     "area_m2": 2.23
+     "area_m2": 2.2
     },
     "chest_of_drawers": {
      "count": 11,
@@ -410,7 +410,7 @@
     "couch": {
      "count": 4,
      "usable": 4,
-     "area_m2": 8.67
+     "area_m2": 6.56
     },
     "counter": {
      "count": 4,
@@ -425,7 +425,7 @@
     "table": {
      "count": 10,
      "usable": 10,
-     "area_m2": 7.49
+     "area_m2": 7.48
     }
    },
    "instances_without_mesh": {}
