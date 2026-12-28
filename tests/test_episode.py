@@ -25,7 +25,7 @@ def test_roundtrip(tmp_path):
     eps = load_episodes(FIX / "episodes_ok.jsonl")
     save_episodes(tmp_path / "e.jsonl", eps)
     assert load_episodes(tmp_path / "e.jsonl") == eps
-    assert eps[0].target.category == "backpack" and eps[0].move.trigger == "after_first_seen"
+    assert eps[0].target.category == "glasses" and eps[0].move.trigger == "after_first_seen"
     assert eps[1].move is None and eps[1].humans[0].speed == 1.0
     assert eps[0].start == Pose2D(0.5, -1.0, 1.57)
     assert len(eps[0].distractors) == 2

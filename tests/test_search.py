@@ -17,12 +17,12 @@ GONE = Verdict(Sighting.NOT_SEEN)  # nothing associated with the candidate's ins
 WAIT = Verdict(Sighting.PENDING)
 
 
-def see(memory, position, embedding=E_BLUE, t=0.0, category="backpack"):
+def see(memory, position, embedding=E_BLUE, t=0.0, category="glasses"):
     return memory.add(Detection(category, np.array(position, dtype=float), embedding, 0.9, t))
 
 
 def searcher(memory, **cfg):
-    return Searcher(memory, E_BLUE, "backpack", SearchConfig(**cfg))
+    return Searcher(memory, E_BLUE, "glasses", SearchConfig(**cfg))
 
 
 def frontier(x, y=0.0, value=0.5):

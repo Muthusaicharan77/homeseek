@@ -1,8 +1,8 @@
 # homeseek
 
-A simulated home robot that is told to find one particular object ("the small blue backpack with a
-white logo") in a home it has never mapped, remembers what it saw, and corrects that memory when the
-object has been moved.
+A simulated home robot that is told to find one particular pair of glasses ("the thin black
+rectangular glasses", not the tortoiseshell pair next to them) in a home it has never mapped,
+remembers what it saw, and corrects that memory when the glasses have been moved.
 
 This is a simulation project; not deployed on a physical robot. Work in progress, no results yet.
 

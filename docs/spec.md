@@ -1,13 +1,15 @@
-# Design: "Find my backpack": open-vocabulary object search with a self-correcting semantic memory
+# Design: "Find my glasses": open-vocabulary object search with a self-correcting semantic memory
 
-Personal project (simulation). Written 2026-12-26, updated 2026-12-27.
+Personal project (simulation). Written 2026-12-26, updated 2026-12-28 (target: glasses; robot and camera fixed).
 
 ## What it is
 
-A simulated home robot you tell "find my backpack". It starts in a home it has never mapped,
-explores, builds a 3D semantic map of what it saw where, recognises **one particular object**
-from a text description ("the small blue backpack with a white logo", not the black backpack next
-to it), and drives there around furniture **and people walking through the home**. **What sets it apart:** after the
+A simulated home robot you tell "find my glasses". It starts in a home it has never mapped,
+explores, builds a 3D semantic map of what it saw where, recognises **one particular pair**
+from a text description ("the thin black rectangular glasses", not the tortoiseshell pair or the
+sunglasses next to them), and drives there around furniture **and people walking through the
+home**. Glasses are a familiar thing to lose, especially with a strong prescription: small, put
+down without thinking on a nightstand, desk, sofa or counter, and often moved by someone else. **What sets it apart:** after the
 robot has seen the object, the object is moved. The robot must notice its memory is wrong
 (it goes back and the object is not there, or it sees it somewhere else), update the map and
 search again.
@@ -29,6 +31,23 @@ search again.
    any object of its category. Homes contain look-alike distractors of the same category.
 7. **People (the author, 2026-12-27):** humanoids walk through the home during episodes; the safety stop
    and the planners must keep distance from them.
+
+## Robot and camera (decided 2026-12-28)
+
+- **A wheeled (differential-drive) mobile base with an RGB-D camera on a mast**, in the spirit of
+  Hello Robot Stretch: camera at 1.25 m, horizontal field of view 79° (the values the feasibility
+  run used), tilted about 20° down so table tops, nightstands, counters, sofas and beds from
+  0.3 to 1.2 m are in view while driving. Exact tilt and footprint are checked against NavDP's
+  training camera in the plan that adds NavDP.
+- **Images:** 640x480 RGB-D for detection and the semantic map (glasses are small: about 22 px wide
+  at 3 m at 640x480, about 9 px at 256x256); 256x256 depth for the PPO policy.
+- No arm and no pan/tilt head: the robot finds and reports the glasses ("on the nightstand in the
+  bedroom"); it does not pick them up. A tilt joint for high shelves is a possible extension.
+- **Not a humanoid:** learning to walk is a separate problem and would not make the search better;
+  Nav2 and NavDP target wheeled / legged bases. The search layer (memory, verification,
+  correction) does not depend on the body, so it could run on a humanoid's head camera.
+- **Success:** the robot stops within 1.0 m (horizontal) of the target pair with the target in its
+  final camera view; stopping at a distractor is a wrong-instance failure.
 
 ## Non-goals
 
@@ -54,22 +73,26 @@ search again.
 - **Compute:** Kaggle / Colab free T4 (≤ 11 h per run, ~30 GPU-h per week, shared with
   viewshift-policy, which is still training). Pi 5 (arm64, no usable GPU) for development, tests,
   light nodes and latency timing.
-- **Simulator: Habitat-sim + habitat-lab**, x86 Linux only, so full runs happen in Kaggle notebooks.
-  habitat-lab's documented setup uses Python 3.9; ROS 2 Jazzy (RoboStack conda) uses Python 3.12.
-  **They may need two environments in one notebook connected by a bridge**: first technical risk.
+- **Development machine (2026-12-27):** an x86 Ubuntu 22.04 laptop (4-core Ryzen, Radeon Vega 8,
+  5.8 GB RAM) runs Habitat, the ROS 2 stack, Nav2 and RViz (`docs/laptop_setup.md`); Kaggle T4s run
+  PPO training, NavDP / X-NavDP and large evaluations.
+- **Simulator: Habitat-sim + habitat-lab**, x86 Linux only. habitat-sim 0.3.3 needs Python 3.9 and
+  ROS 2 Jazzy (RoboStack) 3.11+, so they run in **two environments joined by a ZeroMQ bridge**
+  (measured: 340 depth images/s on the laptop; `results/00_feasibility/`).
 - **Scenes: HSSD** (`hssd/hssd-hab` on Hugging Face): 211 homes, 18,000+ object models,
-  CC BY-NC 4.0, gated by a click-through that must be accepted with a Hugging Face account. Scenes are downloaded in
-  notebooks, never committed.
+  CC BY-NC 4.0, **not gated** (checked 2026-12-27; downloads need no token). Scenes are downloaded,
+  never committed. Its catalogue has 3 eyeglasses models.
 - **Models:**
   - NavDP: code CC BY-NC-SA 4.0; original checkpoint via a form (access requested 2026-12-26).
-    The X-NavDP Hugging Face repo (`InternRobotics/X-NavDP`) is reported to also hold the NavDP
-    pretrained checkpoint, without a form (to verify). Input RGB-D, output trajectories; trained
+    The X-NavDP Hugging Face repo (`InternRobotics/X-NavDP`) holds the NavDP pretrained checkpoint
+    without a form (verified 2026-12-28; whether it equals the form release is unknown). Input RGB-D, output trajectories; trained
     in Isaac Sim; goal types point / image / none.
   - X-NavDP (CoRL 2026, arXiv 2607.28560): code MIT, post-trained checkpoint on Hugging Face without
     a form; point-goal navigation; reported SR 61 → 84 % in their simulation tests.
   - SAM 3: SAM License, gated on Hugging Face (access requested 2026-12-26). Fallback if not
     granted: Grounding DINO or OWLv2 (Apache 2.0) + SAM 2 (Apache 2.0).
-  - Model sizes and T4 memory of NavDP / X-NavDP: **unknown**.
+  - Measured on a T4 (2026-12-28, `results/00_feasibility/`): NavDP 136 M parameters, 270 ms per
+    inference; X-NavDP 173 M, 428 ms; one supervised NavDP training step at batch 8: 2.2 GB.
 - Weights and scenes are never redistributed; NavDP-derived code stays under its own licence in a
   separate folder; own code MIT.
 
@@ -112,7 +135,19 @@ local planner (one of: Nav2 MPPI | PPO policy | NavDP | X-NavDP) ──► safet
 - **PPO policy (stage A):** depth + point goal → action, trained with habitat-baselines (PPO /
   DD-PPO) on HSSD training homes, exported to ONNX and timed on the Pi.
 
-## Instances: descriptions and distractors
+## Instances: glasses, descriptions and distractors
+
+- **Models:** HSSD has only 3 eyeglasses models, too few for distinct targets and look-alikes.
+  More pairs come from freely licensed 3D models (e.g. Objaverse / Sketchfab, CC BY or CC0 only,
+  licence checked per model, credited, downloaded at run time and never committed) and from
+  recoloured variants of the HSSD ones. Hard negatives that are not glasses at all: sunglasses,
+  glasses cases, and HSSD's framed pictures of animals wearing glasses.
+- **Placement:** on support surfaces from 0.3 to 1.2 m (nightstand, desk, coffee and dining tables,
+  kitchen counter, sofa, bed, bathroom sink), never inside closed furniture. Every placement must
+  be in view from a navigable point within the success radius.
+- **Small-object perception:** detection runs at 640x480; a far, low-confidence detection becomes a
+  candidate that the robot approaches for a close-up before it counts. First risk to test (plan 2):
+  detector recall and false positives on glasses in HSSD renders against distance.
 
 - HSSD labels objects by category, not by appearance. Each candidate target model gets a short
   appearance description (colour, size, material, distinctive marks), generated once offline by an
@@ -139,7 +174,7 @@ local planner (one of: Nav2 MPPI | PPO policy | NavDP | X-NavDP) ──► safet
 
 - **Homes split:** HSSD train / val / test scenes; all reported numbers on held-out test homes.
 - **Episodes:** fixed seeded set per home: start pose, target object category (open-vocabulary
-  phrases, e.g. "backpack", "red mug"), and for the correction group a moment and place where the
+  phrases, e.g. "glasses", "the black rectangular glasses"), and for the correction group a moment and place where the
   target is moved after first being seen.
 - **Experiments:**
   1. Local planner benchmark (point-goal only, no semantics): SR, SPL, collisions, for Nav2, PPO,
@@ -177,7 +212,7 @@ post-training in realistic homes help an already post-trained policy?".
   search, planners, training code, Kaggle notebooks, `results/`, CI (`pytest`, `ruff` on non-sim
   parts), `docs/decisions.md`, `docs/problems.md` (as in viewshift-policy).
 - README: task, system diagram, result tables, demo GIF (top-down map + camera + semantic memory,
-  including a "moved backpack" recovery), limits, credits, how to reproduce.
+  including a "moved glasses" recovery), limits, credits, how to reproduce.
 - Stage A is a full release (v1.0); stage B adds v2.0.
 
 ## Decided
@@ -190,6 +225,9 @@ post-training in realistic homes help an already post-trained policy?".
 - No deadline; quality first (the author).
 - People walking through the homes are included (the author, 2026-12-27).
 - Search targets one particular described object, with look-alike distractors (the author, 2026-12-27).
+- The object is a pair of glasses (the author, 2026-12-28).
+- Wheeled base with a mast RGB-D camera (1.25 m, ~20° down), no arm, success within 1.0 m and in view
+  (design calls, 2026-12-28).
 - Generated appearance descriptions checked by the author on a sample; Habitat 3.0 humanoids with a
   fallback to moving bodies if their licence fails (design calls).
 - Repo name `homeseek` (design call).
@@ -203,10 +241,10 @@ post-training in realistic homes help an already post-trained policy?".
 - First task: one Kaggle notebook running Habitat-sim with an HSSD home and ROS 2 Jazzy side by side
   (one or two environments, bridge design), plus loading NavDP / X-NavDP on a T4 (memory, inference
   time). Report before anything else is built.
-- Robot embodiment and camera (height, field of view) chosen so NavDP / X-NavDP see what they were
-  trained on.
+- Exact camera tilt and robot footprint, checked against NavDP's training camera.
+- Which extra glasses models, and how many targets and distractors per episode.
 - SLAM package (e.g. RTAB-Map), detector settings, embedding model, frontier scoring, thresholds.
 - How Nav2 gets a map in an unmapped home (SLAM map / costmap from depth).
-- Which vision-language model writes the descriptions; how many target models and distractors.
+- Which vision-language model writes the descriptions.
 - How PPO and post-training see people (train with moving obstacles or not).
 - Episode counts per experiment given measured speed; GPU budget estimate for the author's approval.

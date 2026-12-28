@@ -176,3 +176,12 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - The repository is MIT except that folder. `pyproject.toml` states
   `license = "MIT AND CC-BY-NC-SA-4.0"` with both licence files in `license-files`; this needs
   setuptools >= 77.
+
+## 2026-12-28: the target is a pair of glasses; robot and camera fixed
+
+- The searched object is a pair of glasses, not a backpack: a familiar thing to lose and a harder
+  perception problem (small, thin, often on raised surfaces). HSSD has 3 eyeglasses models and no
+  backpacks; more pairs come from freely licensed models (licence checked per model) and recolours.
+- Robot: wheeled differential-drive base, RGB-D camera on a mast at 1.25 m, 79° HFOV, about 20°
+  down; no arm, no pan/tilt. Detection at 640x480 (glasses are about 22 px wide at 3 m), PPO depth
+  at 256x256. Success: stop within 1.0 m of the target pair with it in view. See `docs/spec.md`.
