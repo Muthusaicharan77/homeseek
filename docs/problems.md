@@ -164,3 +164,26 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: ignore `/data/*` and re-include only `data/hssd/pilot_scenes.json`. Later small index
   files (glasses catalogue, episodes) need their own exception.
 - Result: fixed; `data/hssd/objects.csv` and other files under `data/` stay ignored.
+
+## 2026-12-28: HSSD has no support-surface PLY for some furniture, including every pilot bed
+
+- Problem: some object configs name a receptacle mesh that exists only as GLB. In the pilot homes
+  (`instances_without_ply` in `results/02_glasses/surfaces.json`) that is 18 bed, 6 cabinet, 4
+  sink, 3 table and 1 counter instances, and no bed or sink gets a surface at all.
+- Tried: nothing yet. Reading the GLB receptacle meshes would need a GLB mesh reader.
+- Result: open. Glasses are placed on the furniture that has a PLY; none on beds or sinks.
+
+## 2026-12-28: mirrored furniture turns the triangle winding around
+
+- Problem: many scene instances have a negative scale. Their triangles' normals then point down
+  and the upward filter would drop the whole surface.
+- Tried: reverse the winding when the transform's determinant is negative (tested).
+- Result: fixed.
+
+## 2026-12-28: whole-furniture boxes are a coarse obstacle
+
+- Problem: a couch or bed's axis-aligned box covers the seat as well as the backrest, so passing it
+  to `sample_placement` as an obstacle forbids every placement on that furniture.
+- Tried: ignore boxes that end at the surface (fixes table tops only).
+- Result: open for the episode generator: it must leave the boxes of furniture that carries
+  surfaces out of the obstacles, or use finer ones.

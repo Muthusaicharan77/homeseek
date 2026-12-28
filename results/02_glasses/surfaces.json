@@ -1,0 +1,405 @@
+{
+ "hssd_revision": "4369cb9876214c7fbebcf552eb532380e4d287e4",
+ "footprint_m": [
+  0.14,
+  0.15
+ ],
+ "z_range_m": [
+  0.3,
+  1.2
+ ],
+ "categories_allowed": [
+  "bed",
+  "bench",
+  "cabinet",
+  "chest_of_drawers",
+  "couch",
+  "counter",
+  "sink",
+  "stand",
+  "table"
+ ],
+ "homes": {
+  "104348082_171512994": {
+   "split": "train",
+   "usable": 10,
+   "categories": {
+    "chest_of_drawers": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 0.93
+    },
+    "couch": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 3.86
+    },
+    "counter": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.4
+    },
+    "table": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 2.31
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "cabinet": 1
+   }
+  },
+  "104862660_172226844": {
+   "split": "train",
+   "usable": 11,
+   "categories": {
+    "cabinet": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 1.18
+    },
+    "chest_of_drawers": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 0.65
+    },
+    "couch": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 3.89
+    },
+    "stand": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 2.41
+    },
+    "table": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 4.65
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "cabinet": 1
+   }
+  },
+  "107734119_175999935": {
+   "split": "train",
+   "usable": 6,
+   "categories": {
+    "bench": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 0.4
+    },
+    "cabinet": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 1.32
+    },
+    "couch": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.82
+    },
+    "counter": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.46
+    },
+    "table": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 0.89
+    }
+   },
+   "instances_without_ply": {
+    "cabinet": 1,
+    "sink": 1
+   }
+  },
+  "102816216": {
+   "split": "train",
+   "usable": 23,
+   "categories": {
+    "cabinet": {
+     "count": 10,
+     "usable": 9,
+     "area_m2": 4.79
+    },
+    "chest_of_drawers": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 2.08
+    },
+    "couch": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 7.3
+    },
+    "counter": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.32
+    },
+    "table": {
+     "count": 7,
+     "usable": 7,
+     "area_m2": 5.47
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "sink": 1
+   }
+  },
+  "108294573_176710113": {
+   "split": "train",
+   "usable": 20,
+   "categories": {
+    "bench": {
+     "count": 3,
+     "usable": 2,
+     "area_m2": 1.85
+    },
+    "cabinet": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 3.24
+    },
+    "chest_of_drawers": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 1.05
+    },
+    "couch": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 2.25
+    },
+    "counter": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.15
+    },
+    "stand": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.15
+    },
+    "table": {
+     "count": 11,
+     "usable": 11,
+     "area_m2": 8.63
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "cabinet": 1
+   }
+  },
+  "107733912_175999623": {
+   "split": "train",
+   "usable": 27,
+   "categories": {
+    "bench": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 0.37
+    },
+    "cabinet": {
+     "count": 8,
+     "usable": 7,
+     "area_m2": 3.06
+    },
+    "chest_of_drawers": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 0.75
+    },
+    "couch": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 4.57
+    },
+    "counter": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 1.56
+    },
+    "stand": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 0.67
+    },
+    "table": {
+     "count": 6,
+     "usable": 6,
+     "area_m2": 4.11
+    }
+   },
+   "instances_without_ply": {
+    "bed": 1,
+    "counter": 1,
+    "sink": 2
+   }
+  },
+  "105515184_173104128": {
+   "split": "val",
+   "usable": 25,
+   "categories": {
+    "cabinet": {
+     "count": 10,
+     "usable": 10,
+     "area_m2": 3.66
+    },
+    "chest_of_drawers": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 0.67
+    },
+    "couch": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 6.41
+    },
+    "counter": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 1.7
+    },
+    "table": {
+     "count": 7,
+     "usable": 7,
+     "area_m2": 6.48
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "cabinet": 1,
+    "table": 2
+   }
+  },
+  "108736737_177263406": {
+   "split": "val",
+   "usable": 23,
+   "categories": {
+    "cabinet": {
+     "count": 13,
+     "usable": 13,
+     "area_m2": 6.43
+    },
+    "chest_of_drawers": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 1.69
+    },
+    "couch": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 3.34
+    },
+    "counter": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.32
+    },
+    "stand": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 2.39
+    },
+    "table": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 3.62
+    }
+   },
+   "instances_without_ply": {
+    "bed": 1
+   }
+  },
+  "105515307_173104317": {
+   "split": "test",
+   "usable": 14,
+   "categories": {
+    "cabinet": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 0.73
+    },
+    "chest_of_drawers": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 1.63
+    },
+    "couch": {
+     "count": 2,
+     "usable": 2,
+     "area_m2": 5.04
+    },
+    "counter": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 2.76
+    },
+    "stand": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 0.78
+    },
+    "table": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 3.95
+    }
+   },
+   "instances_without_ply": {
+    "bed": 2,
+    "cabinet": 1
+   }
+  },
+  "102816756": {
+   "split": "test",
+   "usable": 36,
+   "categories": {
+    "cabinet": {
+     "count": 6,
+     "usable": 6,
+     "area_m2": 2.23
+    },
+    "chest_of_drawers": {
+     "count": 11,
+     "usable": 11,
+     "area_m2": 5.84
+    },
+    "couch": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 8.67
+    },
+    "counter": {
+     "count": 4,
+     "usable": 4,
+     "area_m2": 4.78
+    },
+    "stand": {
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.32
+    },
+    "table": {
+     "count": 10,
+     "usable": 10,
+     "area_m2": 7.49
+    }
+   },
+   "instances_without_ply": {
+    "bed": 4,
+    "table": 1
+   }
+  }
+ }
+}

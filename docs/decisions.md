@@ -197,3 +197,21 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Downloaded on the laptop to `/mnt/work/data/hssd`: the 10 homes are 5038 files, 852.5 MB, plus
   `semantics/objects.csv` (17503 models, 4.4 MB). All 10 load in habitat-sim 0.3.3 with every
   object instance of their scene files (158 to 386 per home, no articulated objects).
+
+## 2026-12-28: support surfaces and glasses placement (plan 2)
+
+- Surfaces are HSSD's `*.filteredSupportSurface.ply` meshes, moved by each instance's scale,
+  rotation and translation; only triangles with a normal z above 0.9 are kept. The 0.30 to 1.20 m
+  height range is measured from the ground floor (world z = 0), so furniture upstairs gets no
+  glasses.
+- A placement needs the footprint's centre and four corners over one piece of furniture within
+  2 cm of the same height. It does not check the points between them.
+- Obstacles are axis-aligned boxes. The glasses are tested as a box 6 cm high; a box that ends
+  within 5 mm of the surface is taken to be the surface itself and ignored, so a table's own box
+  does not forbid its top.
+- Pilot homes (`results/02_glasses/surfaces.json`): 195 usable surfaces, 6 to 36 per home, so no
+  home is under the limit of 3. Usable means a 0.14 x 0.15 m footprint fits with no support
+  surface within 0.25 m above; clutter is not counted.
+- Checked against what habitat-sim draws (`results/02_glasses/surface_check.json`): looking down
+  on 591 sampled placements, 445 see the surface within 1 cm, 146 see something lying on or over
+  it, and none sees nothing at that height.
