@@ -93,7 +93,8 @@ class Home:
         """``open_doors`` takes the scene's doors (HSSD main_category "door") out before the
         navmesh is built: closed doors split a home into rooms the robot cannot leave
         (docs/decisions.md). Their boxes stay in ``obstacle_boxes``, so its indices still match
-        the scene's ``object_instances``."""
+        the scene's ``object_instances``. Scene id "NONE" gives an empty world without a
+        navmesh, for rendering glasses alone (``render`` then needs ``floor_z``)."""
         import habitat_sim
 
         setup_gpu_egl()
@@ -125,7 +126,8 @@ class Home:
                                      for h in self._rom.get_object_handles())
             self._local_boxes: dict[int, np.ndarray] = {}  # object id -> glasses box
             self._removed: dict[int, np.ndarray] = {}  # object id -> world box, doors taken out
-            if open_doors:
+            empty = scene_id == "NONE"
+            if open_doors and not empty:
                 for obj_id in self._door_ids():
                     self._removed[obj_id] = self.box(obj_id)
                     self._rom.remove_object_by_id(obj_id)
@@ -133,7 +135,7 @@ class Home:
             ns.set_defaults()
             ns.agent_radius, ns.agent_height = AGENT_RADIUS, AGENT_HEIGHT
             ns.include_static_objects = True
-            if not self._sim.recompute_navmesh(self._sim.pathfinder, ns):
+            if not empty and not self._sim.recompute_navmesh(self._sim.pathfinder, ns):
                 raise RuntimeError(f"navmesh build failed for {scene_id}")
             self._sim.pathfinder.seed(seed)
         except Exception:
@@ -233,6 +235,13 @@ class Home:
     def semantic_id(self, obj_id: int) -> int:
         return int(self._object(obj_id).semantic_id)
 
+    def set_semantic_id(self, obj_id: int, semantic_id: int) -> None:
+        self._object(obj_id).semantic_id = int(semantic_id)
+
+    def scene_object_ids(self) -> list[int]:
+        """Object ids of the scene's instances; entry i belongs to ``object_instances[i]``."""
+        return list(self._scene_ids)
+
     def scene_semantic_ids(self) -> set:
         return {int(self._object(i).semantic_id) for i in self._scene_ids
                 if i not in self._removed}
@@ -277,13 +286,14 @@ class Home:
         T[:3, 3] = (pose.x, pose.y, self._floor(pose) + self.camera.height)
         return T
 
-    def render(self, pose: Pose2D) -> dict[str, np.ndarray]:
+    def render(self, pose: Pose2D, floor_z: float | None = None) -> dict[str, np.ndarray]:
         """RGB (H, W, 3) uint8, depth (H, W) float32 metres, semantic (H, W) int32 from a robot
-        pose. The robot stands on the navmesh under the pose, or on the ground floor (z = 0)."""
+        pose. The robot stands on the navmesh under the pose, or on the ground floor (z = 0),
+        unless ``floor_z`` gives the height it stands at."""
         import habitat_sim
         import quaternion
 
-        z = self._floor(pose)
+        z = self._floor(pose) if floor_z is None else float(floor_z)
         state = habitat_sim.AgentState()
         state.position = world_to_habitat((pose.x, pose.y, z))
         state.rotation = quaternion.quaternion(*yaw_to_habitat_quat(pose.yaw))

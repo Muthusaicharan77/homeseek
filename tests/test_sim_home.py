@@ -234,3 +234,36 @@ def test_doors_are_taken_out(home, tables):
              if index.category(o["template_name"].rsplit("/", 1)[-1]) == "door"]
     assert doors and home.doors_removed() == len(doors)
     assert len(home.scene_semantic_ids()) <= len(scene["object_instances"]) - len(doors) + 1
+
+
+def test_glasses_alone_in_an_empty_world_cover_at_least_the_scene_pixels(home, tables,
+                                                                          glasses):
+    """Task 6's occlusion ground truth: the same pair at the same pose in the empty world
+    ("NONE") shows at least as many pixels as in the home, where furniture can hide it."""
+    from homeseek.sim.home import Home
+
+    obj, position, yaw, _, pose = placed(home, tables, glasses, random.Random(11))
+    z = home.snap((pose.x, pose.y))[2]
+    alone = Home(HSSD, "NONE")
+    try:
+        other = alone.add_glasses(glasses, GLASSES, position, yaw)
+        sem = alone.render(pose, floor_z=z)["semantic"]
+        alone_px = int((sem == alone.semantic_id(other)).sum())
+        mine = home.render(pose, floor_z=z)["semantic"] == home.semantic_id(obj)
+        assert alone_px >= int(mine.sum()) >= MIN_PX
+        both = (sem == alone.semantic_id(other)) & mine
+        assert both.sum() >= 0.9 * mine.sum()  # drawn at the same pixels
+    finally:
+        alone.close()
+        home.remove(obj)
+
+
+def test_scene_object_ids_follow_the_instances_and_take_new_semantic_ids(home):
+    ids = home.scene_object_ids()
+    assert len(ids) == len(home.obstacle_boxes())
+    old = home.semantic_id(ids[0])
+    home.set_semantic_id(ids[0], 20_000)
+    try:
+        assert home.semantic_id(ids[0]) == 20_000
+    finally:
+        home.set_semantic_id(ids[0], old)
