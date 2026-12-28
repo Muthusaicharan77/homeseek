@@ -1,0 +1,194 @@
+{
+ "homes": {
+  "104348082_171512994": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 4,
+    "largest_m2": 22.5,
+    "total_m2": 30.3
+   },
+   "doors_open": {
+    "islands": 4,
+    "largest_m2": 22.7,
+    "total_m2": 30.7
+   },
+   "doors": 2,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 66.7,
+    "total_m2": 66.7
+   }
+  },
+  "104862660_172226844": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 3,
+    "largest_m2": 37.5,
+    "total_m2": 41.7
+   },
+   "doors_open": {
+    "islands": 3,
+    "largest_m2": 37.8,
+    "total_m2": 41.7
+   },
+   "doors": 1,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 79.1,
+    "total_m2": 79.1
+   }
+  },
+  "107734119_175999935": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 14,
+    "largest_m2": 85.7,
+    "total_m2": 309.0
+   },
+   "doors_open": {
+    "islands": 11,
+    "largest_m2": 200.7,
+    "total_m2": 311.7
+   },
+   "doors": 5,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 399.6,
+    "total_m2": 399.6
+   }
+  },
+  "102816216": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 5,
+    "largest_m2": 21.3,
+    "total_m2": 51.3
+   },
+   "doors_open": {
+    "islands": 3,
+    "largest_m2": 24.7,
+    "total_m2": 53.0
+   },
+   "doors": 3,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 116.0,
+    "total_m2": 116.0
+   }
+  },
+  "108294573_176710113": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 2,
+    "largest_m2": 36.6,
+    "total_m2": 38.7
+   },
+   "doors_open": {
+    "islands": 2,
+    "largest_m2": 36.7,
+    "total_m2": 38.8
+   },
+   "doors": 1,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 83.7,
+    "total_m2": 83.7
+   }
+  },
+  "107733912_175999623": {
+   "split": "train",
+   "doors_closed": {
+    "islands": 3,
+    "largest_m2": 199.9,
+    "total_m2": 211.7
+   },
+   "doors_open": {
+    "islands": 2,
+    "largest_m2": 211.1,
+    "total_m2": 212.7
+   },
+   "doors": 3,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 37.9,
+    "total_m2": 37.9
+   }
+  },
+  "105515184_173104128": {
+   "split": "val",
+   "doors_closed": {
+    "islands": 4,
+    "largest_m2": 72.6,
+    "total_m2": 92.2
+   },
+   "doors_open": {
+    "islands": 3,
+    "largest_m2": 85.8,
+    "total_m2": 92.3
+   },
+   "doors": 2,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 161.8,
+    "total_m2": 161.8
+   }
+  },
+  "108736737_177263406": {
+   "split": "val",
+   "doors_closed": {
+    "islands": 3,
+    "largest_m2": 81.7,
+    "total_m2": 91.9
+   },
+   "doors_open": {
+    "islands": 3,
+    "largest_m2": 81.8,
+    "total_m2": 91.9
+   },
+   "doors": 1,
+   "no_objects": {
+    "islands": 3,
+    "largest_m2": 137.1,
+    "total_m2": 147.8
+   }
+  },
+  "105515307_173104317": {
+   "split": "test",
+   "doors_closed": {
+    "islands": 12,
+    "largest_m2": 31.7,
+    "total_m2": 67.5
+   },
+   "doors_open": {
+    "islands": 12,
+    "largest_m2": 31.7,
+    "total_m2": 67.6
+   },
+   "doors": 1,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 119.7,
+    "total_m2": 119.7
+   }
+  },
+  "102816756": {
+   "split": "test",
+   "doors_closed": {
+    "islands": 7,
+    "largest_m2": 214.5,
+    "total_m2": 233.4
+   },
+   "doors_open": {
+    "islands": 6,
+    "largest_m2": 224.6,
+    "total_m2": 233.7
+   },
+   "doors": 3,
+   "no_objects": {
+    "islands": 1,
+    "largest_m2": 359.8,
+    "total_m2": 359.8
+   }
+  }
+ }
+}

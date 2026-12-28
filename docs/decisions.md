@@ -194,7 +194,8 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   13 val and 37 test.
 - Pilot homes: the first 6 train, 2 val and 2 test scenes in sha1 order, listed in
   `data/hssd/pilot_scenes.json`.
-- Downloaded on the laptop to `/mnt/work/data/hssd`: the 10 homes are 5038 files, 852.5 MB, plus
+- Downloaded on the laptop to `/mnt/work/data/hssd`: the 10 homes (the list after the test-home
+  swap of Task 5) are 5072 files, 864.3 MB, plus
   `semantics/objects.csv` (17503 models, 4.4 MB). All 10 load in habitat-sim 0.3.3 with every
   object instance of their scene files (158 to 386 per home, no articulated objects).
 
@@ -211,12 +212,15 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Obstacles are axis-aligned boxes. The glasses are tested as a box 6 cm high; a box that ends
   within 5 mm of the surface is taken to be the surface itself and ignored, so a table's own box
   does not forbid its top.
-- Pilot homes (`results/02_glasses/surfaces.json`): 217 usable surfaces, 7 to 40 per home, so no
-  home is under the limit of 3. Preferring the GLB (2026-12-28, plan 2 Task 4) left the counts as
-  they were (217 usable; couch 21 to 20, bench 4 to 5) and shrank the couch area from 47.1 to
-  36.6 m2 (the PLY-first run is kept as `results/02_glasses/surfaces_ply_first.json`). Usable means a 0.14 x 0.15 m footprint fits with no support
+- Pilot homes after the test-home swap (`results/02_glasses/surfaces.json`): 223 usable
+  surfaces, 7 to 40 per home, so no home is under the limit of 3. On the original list
+  (`results/02_glasses/surfaces_before_swap.json`, with 105515307_173104317) it was 217, and
+  there preferring the GLB (2026-12-28, plan 2 Task 4) left the counts as they were (217 usable;
+  couch 21 to 20, bench 4 to 5) and shrank the couch area from 47.1 to 36.6 m2 (the PLY-first
+  run is kept as `results/02_glasses/surfaces_ply_first.json`). Usable means a 0.14 x 0.15 m footprint fits with no support
   surface within 0.25 m above; clutter is not counted.
-- Checked against what habitat-sim draws (`results/02_glasses/surface_check.json`): looking down
+- Checked against what habitat-sim draws on the original pilot list
+  (`results/02_glasses/surface_check.json`, not re-run after the swap): looking down
   on 658 sampled placements, 491 see the surface within 1 cm, 165 see something lying on or over
   it, and 2 see nothing at that height (see `docs/problems.md`). With the PLY first it was 503,
   154 and 1 (`results/02_glasses/surface_check_ply_first.json`).

@@ -171,8 +171,9 @@ Every problem met while building, with each attempted fix and its result.
   no bed in the pilot homes got a surface.
 - Tried: `homeseek/glb.py` reads the GLB triangles, and `scene_surfaces` falls back to
   `*.filteredSupportSurface.glb` when the PLY is missing, with the same receptacle transform.
-- Result: fixed for beds (`results/02_glasses/surfaces.json`: 18 bed surfaces in 9 homes, 17
-  usable; 217 usable surfaces in all). Not for sinks: the 4 pilot sink instances have neither a
+- Result: fixed for beds (original pilot list, `results/02_glasses/surfaces_before_swap.json`: 18
+  bed surfaces in 9 homes, 17 usable; 217 usable surfaces in all; after the test-home swap,
+  `results/02_glasses/surfaces.json`: 17 bed surfaces in 9 homes, 16 usable; 223 in all). Not for sinks: the 4 pilot sink instances have neither a
   PLY nor a GLB support mesh (their models ship only the render mesh, collider and config), so
   `instances_without_mesh` still lists them, with 1 counter, 1 cabinet and 2 tables.
 - Also seen: of the placements checked against habitat-sim's depth
@@ -189,7 +190,7 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: first, nothing changed for models with a PLY; the GLB was only the fallback. Then
   (Task 4) the GLB the object config names comes first, the PLY only where the config names none.
 - Result: decided for the GLB. Usable surfaces stayed at 217, the couch area fell from 47.1 to
-  36.6 m2 (`results/02_glasses/surfaces.json`; the PLY-first run is
+  36.6 m2 on the original pilot list (`results/02_glasses/surfaces_before_swap.json`; the PLY-first run is
   `results/02_glasses/surfaces_ply_first.json`). The habitat-sim check got slightly worse: 491 of
   658 placements see the surface within 1 cm (503 before), 165 see something on or over it (154),
   2 see nothing (1) (`results/02_glasses/surface_check.json`, before:
@@ -285,7 +286,8 @@ Every problem met while building, with each attempted fix and its result.
 
 - Problem: even without its door, furniture splits its ground floor into 12 islands; the largest
   is 31.7 m2, against one island of 119.7 m2 for the bare floor plan
-  (`results/02_glasses/navmesh_islands.json`). The surfaces seen from the largest island had no
+  (`results/02_glasses/navmesh_islands_before_swap.json`; the current file covers the pilot list
+  after the swap). The surfaces seen from the largest island had no
   free spot under the scene's loose object boxes, the others are not seen from it: 2000
   placement attempts gave 366 spots without room, 364 spots under another surface, 1270 spots not
   seen, 0 episodes (`results/02_glasses/episodes_summary.json`). The test split therefore has 20

@@ -346,44 +346,44 @@
    },
    "instances_without_mesh": {}
   },
-  "105515307_173104317": {
+  "102817200": {
    "split": "test",
-   "usable": 17,
+   "usable": 23,
    "categories": {
     "bed": {
-     "count": 2,
-     "usable": 2,
-     "area_m2": 4.14
+     "count": 1,
+     "usable": 1,
+     "area_m2": 1.84
+    },
+    "bench": {
+     "count": 3,
+     "usable": 3,
+     "area_m2": 1.37
     },
     "cabinet": {
      "count": 3,
      "usable": 3,
-     "area_m2": 3.25
-    },
-    "chest_of_drawers": {
-     "count": 3,
-     "usable": 3,
-     "area_m2": 1.63
+     "area_m2": 1.26
     },
     "couch": {
-     "count": 2,
-     "usable": 2,
-     "area_m2": 4.35
+     "count": 4,
+     "usable": 4,
+     "area_m2": 5.86
     },
     "counter": {
      "count": 3,
      "usable": 3,
-     "area_m2": 2.76
+     "area_m2": 3.06
     },
     "stand": {
-     "count": 1,
-     "usable": 1,
-     "area_m2": 0.78
+     "count": 2,
+     "usable": 2,
+     "area_m2": 2.25
     },
     "table": {
-     "count": 3,
-     "usable": 3,
-     "area_m2": 3.95
+     "count": 7,
+     "usable": 7,
+     "area_m2": 4.26
     }
    },
    "instances_without_mesh": {}

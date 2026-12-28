@@ -1,5 +1,5 @@
 {
- "source": "computed from the files in /mnt/work/data/hssd on the laptop: split counts from homeseek.hssd.list_scene_ids + scene_split; files and MB (1e6 bytes) over the union of homeseek.hssd.scene_files of the pilot homes in data/hssd/pilot_scenes.json; objects_loaded from habitat-sim",
+ "source": "homeseek.tools.hssd_pilot_summary on the laptop: split counts from homeseek.hssd.list_scene_ids + scene_split; files and MB (1e6 bytes) over the union of homeseek.hssd.scene_files of the pilot homes in data/hssd/pilot_scenes.json (excluded homes left out), files on disk; objects_loaded from habitat-sim with the doors in place",
  "hssd_revision": "4369cb9876214c7fbebcf552eb532380e4d287e4",
  "habitat_sim_version": "0.3.3",
  "scenes": 168,
@@ -8,8 +8,8 @@
   "val": 13,
   "test": 37
  },
- "pilot_files": 5038,
- "pilot_mb": 852.5,
+ "pilot_files": 5072,
+ "pilot_mb": 864.3,
  "objects_csv_models": 17503,
  "objects_csv_mb": 4.4,
  "homes": [
@@ -70,10 +70,10 @@
    "articulated_instances": 0
   },
   {
-   "scene_id": "105515307_173104317",
+   "scene_id": "102817200",
    "split": "test",
-   "object_instances": 363,
-   "objects_loaded": 363,
+   "object_instances": 302,
+   "objects_loaded": 302,
    "articulated_instances": 0
   },
   {

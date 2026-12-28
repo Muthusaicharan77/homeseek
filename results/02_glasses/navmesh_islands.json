@@ -152,23 +152,23 @@
     "total_m2": 147.8
    }
   },
-  "105515307_173104317": {
+  "102817200": {
    "split": "test",
    "doors_closed": {
-    "islands": 12,
-    "largest_m2": 31.7,
-    "total_m2": 67.5
+    "islands": 2,
+    "largest_m2": 111.8,
+    "total_m2": 113.8
    },
    "doors_open": {
-    "islands": 12,
-    "largest_m2": 31.7,
-    "total_m2": 67.6
+    "islands": 2,
+    "largest_m2": 112.5,
+    "total_m2": 114.5
    },
-   "doors": 1,
+   "doors": 2,
    "no_objects": {
     "islands": 1,
-    "largest_m2": 119.7,
-    "total_m2": 119.7
+    "largest_m2": 185.6,
+    "total_m2": 185.6
    }
   },
   "102816756": {
