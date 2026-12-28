@@ -214,12 +214,12 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Pilot homes (`results/02_glasses/surfaces.json`): 217 usable surfaces, 7 to 40 per home, so no
   home is under the limit of 3. Preferring the GLB (2026-12-28, plan 2 Task 4) left the counts as
   they were (217 usable; couch 21 to 20, bench 4 to 5) and shrank the couch area from 47.1 to
-  36.6 m2. Usable means a 0.14 x 0.15 m footprint fits with no support
+  36.6 m2 (the PLY-first run is kept as `results/02_glasses/surfaces_ply_first.json`). Usable means a 0.14 x 0.15 m footprint fits with no support
   surface within 0.25 m above; clutter is not counted.
 - Checked against what habitat-sim draws (`results/02_glasses/surface_check.json`): looking down
   on 658 sampled placements, 491 see the surface within 1 cm, 165 see something lying on or over
   it, and 2 see nothing at that height (see `docs/problems.md`). With the PLY first it was 503,
-  154 and 1.
+  154 and 1 (`results/02_glasses/surface_check_ply_first.json`).
 
 ## 2026-12-28: glasses catalogue (plan 2)
 

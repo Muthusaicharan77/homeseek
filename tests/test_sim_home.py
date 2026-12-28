@@ -182,3 +182,45 @@ def test_every_catalogue_model_sits_on_the_table(home, tables, glasses):
         finally:
             home.remove(obj)
     assert hidden == []
+
+
+def drawn_points(home, obj, pose):
+    """World points of the pixels showing obj, from the rendered depth and the camera pose."""
+    from homeseek.geometry import Intrinsics, backproject, cam_to_world
+
+    obs = home.render(pose)
+    c = home.camera
+    K = Intrinsics.from_hfov(c.hfov, c.width, c.height_px)
+    points, pixels = backproject(obs["depth"], K, max_range=10.0)
+    mine = obs["semantic"][pixels[:, 0], pixels[:, 1]] == home.semantic_id(obj)
+    return cam_to_world(points[mine].astype(float), home.camera_matrix(pose))
+
+
+def test_the_glasses_are_drawn_where_the_wrapper_says(home, tables, glasses):
+    """Back-projected semantic pixels lie in box(obj) and reach down to the surface: catches a
+    mesh Habitat draws shifted, sunk or hovering (Review Focus 4)."""
+    tol = 0.01
+    # the HSSD pair, a pinned diagonal model and the ones that sank before the COM fix
+    sank = ("3b69e3eaef614f76aaeb52ca451eeeb2", "a9de4519ecf84395a16f0852fbc1f058",
+            "97ee5b77987b47d79e474d0668dabe54", "d35bd3291ea5409db09c8bd6ab7acc4f")
+    for m in [glasses, *[g for g in load_catalog(CATALOG) if g.model_id in sank]]:
+        obj, position, _, _, pose = placed(home, tables, m, random.Random(7))
+        try:
+            world = drawn_points(home, obj, pose)
+            box = home.box(obj)
+            assert len(world) >= MIN_PX
+            assert np.all(world >= box[0] - tol) and np.all(world <= box[1] + tol), m.model_id
+            assert world[:, 2].min() == pytest.approx(position[2], abs=tol), m.model_id
+        finally:
+            home.remove(obj)
+
+
+def test_a_shifted_mesh_would_be_caught(home, tables, glasses):
+    """The check above fails when the drawn pair is 2 cm off what the wrapper believes."""
+    obj, position, yaw, _, pose = placed(home, tables, glasses, random.Random(7))
+    try:
+        home.move(obj, position + np.array([0.0, 0.0, 0.02]), yaw)  # drawn 2 cm higher
+        world = drawn_points(home, obj, pose)
+        assert world[:, 2].min() > position[2] + 0.015
+    finally:
+        home.remove(obj)

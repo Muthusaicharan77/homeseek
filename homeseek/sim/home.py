@@ -225,16 +225,33 @@ class Home:
 
     # camera -------------------------------------------------------------------------------
 
+    def _floor(self, pose: Pose2D) -> float:
+        snapped = self.snap((pose.x, pose.y))
+        if snapped is not None and np.hypot(snapped[0] - pose.x, snapped[1] - pose.y) < SNAP_TOL:
+            return float(snapped[2])
+        return 0.0
+
+    def camera_matrix(self, pose: Pose2D) -> np.ndarray:
+        """4x4 camera-to-world transform of ``render(pose)``, optical frame (x right, y down,
+        z forward), with the camera's height and pitch."""
+        pitch = math.radians(self.camera.pitch_deg)
+        c, s = math.cos(pose.yaw), math.sin(pose.yaw)
+        yaw = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+        forward = np.array([math.cos(pitch), 0.0, math.sin(pitch)])  # robot frame
+        up = np.array([-math.sin(pitch), 0.0, math.cos(pitch)])
+        right = np.array([0.0, -1.0, 0.0])
+        T = np.eye(4)
+        T[:3, :3] = yaw @ np.stack([right, -up, forward], axis=1)
+        T[:3, 3] = (pose.x, pose.y, self._floor(pose) + self.camera.height)
+        return T
+
     def render(self, pose: Pose2D) -> dict[str, np.ndarray]:
         """RGB (H, W, 3) uint8, depth (H, W) float32 metres, semantic (H, W) int32 from a robot
         pose. The robot stands on the navmesh under the pose, or on the ground floor (z = 0)."""
         import habitat_sim
         import quaternion
 
-        snapped = self.snap((pose.x, pose.y))
-        z = 0.0
-        if snapped is not None and np.hypot(snapped[0] - pose.x, snapped[1] - pose.y) < SNAP_TOL:
-            z = float(snapped[2])
+        z = self._floor(pose)
         state = habitat_sim.AgentState()
         state.position = world_to_habitat((pose.x, pose.y, z))
         state.rotation = quaternion.quaternion(*yaw_to_habitat_quat(pose.yaw))
