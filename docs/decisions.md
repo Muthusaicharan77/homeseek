@@ -285,3 +285,34 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   model at one table spot in pilot home 102816756, seen from 0.8 m front-left and 1.5 m right
   with the camera at 1.25 m but zoomed (45 degrees wide, 30 degrees down) so that the
   attributes are readable.
+
+## 2026-12-28: doors open, visible placements, pilot episodes (plan 2, Task 5)
+
+- `Home` takes the scene's doors (HSSD `main_category` "door") out before it builds the navmesh
+  (`open_doors=True`, the default). Closed doors are static objects and cut a home into rooms a
+  wheeled robot without an arm cannot leave. In pilot home 107734119_175999935 the largest island
+  grew from 85.7 to 200.7 m2 (`results/02_glasses/navmesh_islands.json`); before that, none of
+  its support surfaces could be seen from the largest island and it gave no episode. The removed
+  doors keep their boxes in `obstacle_boxes()`, so its indices still match `object_instances`.
+- A pair's footprint is the model's own depth x width from its mesh box (`glasses_bounds`,
+  `episode_rules.footprint_xy`): depth along world x and width along y at yaw 0. Obstacles are
+  the scene's object boxes without the furniture whose surface is sampled (its box holds its own
+  top) plus the pairs already placed. A spot with a support surface up to 0.25 m above it
+  (`blocked_above`, fed with every surface at every height) is rejected and sampled again.
+- Visible means at least 40 semantic pixels of the pair in the robot's own camera, from a
+  navigable point within 1 m (rings at 0.6, 0.8, 1.0 m, every 22.5 degrees, kept if the navmesh
+  snap moves the point less than 0.1 m) on the start's island (the largest), facing the pair.
+  After all pairs are in, the target's best view is searched again and every look-alike must
+  still show 40 pixels from its own best point.
+- Start: a random point on the largest island, 3 to 25 m on foot from the target's best approach
+  point. Move (every second episode): to other furniture, with the geodesic distance between the
+  old and the new best approach point at least 3 m, the new place visible as above.
+- Seeds: episode index i uses `random.Random(2 * 1000 + i)`; home k of `pilot_scenes.json`
+  (train, val, test order) draws indices from k * 100. The same indices in every home would draw
+  the same target sequence in every home: 20 indices cover only part of the 35 models.
+- An index whose pairs fail 20 placement attempts each (or that finds no start) is skipped and
+  counted; a home keeps drawing indices (at most 100) until it has 20 episodes.
+- The pilot set `data/episodes/pilot.jsonl`: 180 episodes, 120 train, 40 val, 20 test, half of
+  each split with a move (`results/02_glasses/episodes_summary.json`). One test home gave none
+  (`docs/problems.md`). It was generated before the author checked the catalogue's attributes;
+  re-run `python -m homeseek.tools.make_episodes` after the check (same seed, same command).

@@ -25,6 +25,9 @@ MIN_NORMAL_Z = 0.9
 LEVEL_TOL = 0.02  # m: the whole footprint lies within this of the sampled height
 SUPPORT_TOL = 0.005  # m: something ending this close to a surface is the surface, not above it
 GLASSES_HEIGHT = 0.06  # m: height of the box tested against obstacles
+# HSSD main_category values a pair of glasses may lie on (plan 2, Global Constraints)
+ALLOWED_CATEGORIES = frozenset({"table", "chest_of_drawers", "couch", "bed", "counter", "stand",
+                                "sink", "cabinet", "bench"})
 
 
 @dataclass(eq=False)

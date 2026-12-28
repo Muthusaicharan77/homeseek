@@ -15,10 +15,9 @@ import random
 from pathlib import Path
 
 from homeseek.hssd import HSSD_REVISION, ObjectIndex
-from homeseek.placement import blocked_above, sample_placement, scene_surfaces
+from homeseek.placement import ALLOWED_CATEGORIES, blocked_above, sample_placement, scene_surfaces
 
-CATEGORIES = {"table", "chest_of_drawers", "couch", "bed", "counter", "stand", "sink",
-              "cabinet", "bench"}
+CATEGORIES = set(ALLOWED_CATEGORIES)
 FOOTPRINT = (0.14, 0.15)  # m, width x depth of a pair of glasses with open temples
 MIN_USABLE = 3
 

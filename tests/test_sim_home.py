@@ -224,3 +224,13 @@ def test_a_shifted_mesh_would_be_caught(home, tables, glasses):
         assert world[:, 2].min() > position[2] + 0.015
     finally:
         home.remove(obj)
+
+
+def test_doors_are_taken_out(home, tables):
+    """Closed doors would split the home into rooms (docs/decisions.md)."""
+    scene = tables[0]
+    index = ObjectIndex.from_csv(HSSD / "semantics" / "objects.csv")
+    doors = [o for o in scene["object_instances"]
+             if index.category(o["template_name"].rsplit("/", 1)[-1]) == "door"]
+    assert doors and home.doors_removed() == len(doors)
+    assert len(home.scene_semantic_ids()) <= len(scene["object_instances"]) - len(doors) + 1

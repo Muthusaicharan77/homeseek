@@ -6,6 +6,7 @@
 !/data/glasses/
 /data/glasses/*
 !/data/glasses/catalog.json
+!/data/episodes/
 outputs/
 *.hdf5
 *.h5

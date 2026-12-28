@@ -89,10 +89,15 @@ class Home:
     """An HSSD scene with an RGB-D + semantic camera on a navmesh agent."""
 
     def __init__(self, data_dir: Path, scene_id: str, camera: CameraSpec = CameraSpec(),
-                 seed: int = 0):
+                 seed: int = 0, open_doors: bool = True):
+        """``open_doors`` takes the scene's doors (HSSD main_category "door") out before the
+        navmesh is built: closed doors split a home into rooms the robot cannot leave
+        (docs/decisions.md). Their boxes stay in ``obstacle_boxes``, so its indices still match
+        the scene's ``object_instances``."""
         import habitat_sim
 
         setup_gpu_egl()
+        self.data_dir, self.scene_id = Path(data_dir), scene_id
         self.camera = camera
         cfg = habitat_sim.SimulatorConfiguration()
         cfg.scene_dataset_config_file = str(Path(data_dir) / DATASET_CONFIG)
@@ -118,6 +123,12 @@ class Home:
             self._rom = self._sim.get_rigid_object_manager()
             self._scene_ids = sorted(self._rom.get_object_id_by_handle(h)
                                      for h in self._rom.get_object_handles())
+            self._local_boxes: dict[int, np.ndarray] = {}  # object id -> glasses box
+            self._removed: dict[int, np.ndarray] = {}  # object id -> world box, doors taken out
+            if open_doors:
+                for obj_id in self._door_ids():
+                    self._removed[obj_id] = self.box(obj_id)
+                    self._rom.remove_object_by_id(obj_id)
             ns = habitat_sim.NavMeshSettings()
             ns.set_defaults()
             ns.agent_radius, ns.agent_height = AGENT_RADIUS, AGENT_HEIGHT
@@ -130,11 +141,30 @@ class Home:
             raise
         self._templates: dict[str, int] = {}
         self._anchors: dict[int, np.ndarray] = {}  # object id -> rest point in object frame
-        self._local_boxes: dict[int, np.ndarray] = {}  # object id -> glasses box, object frame
         self._bounds: dict[str, np.ndarray] = {}  # model id -> glasses box, object frame
         self._next_semantic = GLASSES_SEMANTIC_BASE
 
     # objects ------------------------------------------------------------------------------
+
+    def _door_ids(self) -> list[int]:
+        """Object ids of the scene instances whose model is an HSSD door."""
+        from homeseek.hssd import ObjectIndex
+
+        scene = json.loads((self.data_dir / "scenes" / f"{self.scene_id}.scene_instance.json")
+                           .read_text())
+        index = ObjectIndex.from_csv(self.data_dir / "semantics" / "objects.csv")
+        doors = []
+        for obj_id, instance in zip(self._scene_ids, scene["object_instances"]):
+            model_id = instance["template_name"].rsplit("/", 1)[-1]
+            if index.category(model_id) == "door":
+                handle = self._object(obj_id).handle
+                if not handle.startswith(model_id):
+                    raise RuntimeError(f"object {obj_id} ({handle}) is not instance {model_id}")
+                doors.append(obj_id)
+        return doors
+
+    def doors_removed(self) -> int:
+        return len(self._removed)
 
     def _object(self, obj_id: int):
         obj = self._rom.get_object_by_id(obj_id)
@@ -204,7 +234,8 @@ class Home:
         return int(self._object(obj_id).semantic_id)
 
     def scene_semantic_ids(self) -> set:
-        return {int(self._object(i).semantic_id) for i in self._scene_ids}
+        return {int(self._object(i).semantic_id) for i in self._scene_ids
+                if i not in self._removed}
 
     def box(self, obj_id: int) -> np.ndarray:
         """(2, 3) world min and max of an object's axis-aligned box."""
@@ -220,8 +251,9 @@ class Home:
         return np.array([world.min(axis=0), world.max(axis=0)])
 
     def obstacle_boxes(self) -> list[np.ndarray]:
-        """World boxes of the scene's objects; box i belongs to ``object_instances[i]``."""
-        return [self.box(i) for i in self._scene_ids]
+        """World boxes of the scene's objects; box i belongs to ``object_instances[i]``
+        (a door taken out keeps the box it had)."""
+        return [self._removed[i] if i in self._removed else self.box(i) for i in self._scene_ids]
 
     # camera -------------------------------------------------------------------------------
 
@@ -295,10 +327,26 @@ class Home:
         d = float(path.geodesic_distance)
         return d if math.isfinite(d) else math.inf
 
-    def random_navigable(self, rng: Any) -> np.ndarray:
-        """A random navmesh point (world x, y, z). ``rng`` has ``random()``."""
+    def random_navigable(self, rng: Any, island: int = -1) -> np.ndarray:
+        """A random navmesh point (world x, y, z), on one island if given (-1: any).
+        ``rng`` has ``random()``."""
         self._sim.pathfinder.seed(int(rng.random() * 2**31))
-        return habitat_to_world(np.array(self._sim.pathfinder.get_random_navigable_point()))
+        p = self._sim.pathfinder.get_random_navigable_point(max_tries=100, island_index=island)
+        return habitat_to_world(np.array(p))
+
+    def largest_island(self) -> int:
+        """Index of the navmesh island with the largest area."""
+        pf = self._sim.pathfinder
+        return max(range(pf.num_islands), key=lambda i: (pf.island_area(i), -i))
+
+    def navmesh_map(self, meters_per_pixel: float = 0.05,
+                    z: float = 0.0) -> tuple[np.ndarray, np.ndarray]:
+        """Top-down navigable mask (rows, cols) at floor height z, and the world (x, y) of
+        pixel (0, 0). Rows run along world -x, columns along world -y: Habitat +z and +x."""
+        pf = self._sim.pathfinder
+        lower = np.array(pf.get_bounds()[0])
+        mask = np.asarray(pf.get_topdown_view(meters_per_pixel, float(z)), dtype=bool)
+        return mask, habitat_to_world(lower)[:2]
 
     def close(self) -> None:
         self._sim.close()

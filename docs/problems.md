@@ -270,3 +270,25 @@ Every problem met while building, with each attempted fix and its result.
   described by what the renders show (e.g. the "JOHN LENON'S GLASSES" gold frame reads black).
 - Result: tints show; base model colours follow the renders, not the model names.
 
+
+## 2026-12-28: closed doors split homes into rooms
+
+- Problem: HSSD doors are static scene objects, so the navmesh stops at them. In pilot home
+  107734119_175999935 the largest island (85.7 m2) held no support surface seen from it, and the
+  generator made 0 of 5 episodes in the sim test.
+- Tried: taking every door instance out of the simulator before the navmesh is built
+  (`Home(open_doors=True)`).
+- Result: fixed for that home: largest island 200.7 m2, 20 of 20 episodes. Across the pilot
+  homes the doors were 1 to 5 per home (`results/02_glasses/navmesh_islands.json`).
+
+## 2026-12-28: test home 105515307_173104317 gives no episodes
+
+- Problem: even without its door, furniture splits its ground floor into 12 islands; the largest
+  is 31.7 m2, against one island of 119.7 m2 for the bare floor plan
+  (`results/02_glasses/navmesh_islands.json`). The surfaces seen from the largest island had no
+  free spot under the scene's loose object boxes, the others are not seen from it: 2000
+  placement attempts gave 366 spots without room, 364 spots under another surface, 1270 spots not
+  seen, 0 episodes (`results/02_glasses/episodes_summary.json`). The test split therefore has 20
+  episodes from one home instead of 40 from two.
+- Tried: nothing beyond the door fix; which object closes the passage is not known yet.
+- Result: open. Options: find and take out the blocking object, or pick another test home.
