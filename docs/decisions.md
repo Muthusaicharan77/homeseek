@@ -237,8 +237,51 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   materials are left as they are.
 - Meshes live outside the repository, in `<data>/{hssd,objaverse,tinted}/<model id>.glb`
   (`catalog.model_path`), each with its own `.object_config.json`; HSSD's configs are not edited.
-  The uniform scale makes the largest horizontal extent 0.14 m (where the temples are longer than
-  the front is wide, the front is narrower than that).
+  The uniform scale makes the frame front 0.14 m wide (Task 4; Task 3 scaled the largest
+  horizontal extent, which for long temples made the front too narrow).
 - `up` is the smallest extent; `front` (the lens side) is the end with more area along the
-  horizontal axis that is less mirror-symmetric. A rerun of the import keeps `up` / `front` of
-  existing configs and the attributes of checked models.
+  horizontal axis that is less mirror-symmetric. Superseded in Task 4, below.
+
+## 2026-12-28: glasses upright, Home wrapper, contact sheet (plan 2, Task 4)
+
+- The importer turns each GLB itself (a new root node) so that up is +y and the lenses face -z,
+  and writes Habitat's default `up` / `front` in the object config. Habitat's own `up` / `front`
+  turn a model by the shortest arc between the fronts, and for a front of +z that is a half turn
+  about an arbitrary axis: most pairs stood on their heads (see `docs/problems.md`).
+  `ORIENTATION` in `homeseek/tools/import_glasses.py` pins up / front where the guess is wrong:
+  three models sit turned about the vertical in their files; their front was found as the
+  direction about which the surface area is most mirror-symmetric.
+- Scale: the frame front (the x extent of the front 30 % of the pair's depth, temples left out)
+  is 0.14 m. Every model was looked at on renders from the front, the right and the back.
+- Single-sheet lenses get a second, turned-around copy (habitat-sim culls back faces even of
+  `doubleSided` materials), so tinted lenses look tinted from both sides.
+- Recoloured variants: frame materials also lose metal (habitat-sim has no environment light and
+  metal frames render near black), emission and vertex colours; opaque lens materials (named
+  lens / glass) keep their colour; a MASK material is refused. Each run rebuilds every variant's
+  GLB, config and attributes from its base as it is then. All 6 variants show their colour on the
+  sheet; none is dropped (`tints_skipped` in `results/02_glasses/glasses_import.json`). The brown
+  variant moved to `c3603763...` because its old base was dropped.
+- Catalogue after Task 4 (`results/02_glasses/glasses_import.json`): 35 models (3 HSSD, 26
+  Objaverse, 6 variants), 19 distinct descriptions, 12 of them sunglasses. Dropped with reasons
+  (`candidates_dropped`): the two "from Poly by Google" models (licence, next point), one with a
+  pale green frame (no word for it in the attribute set) and one that is a frame front without
+  temples. Attributes were corrected from the renders; all stay `checked: false` until the author
+  has compared every description with `results/02_glasses/catalog_sheet.png`.
+- Licence of the two ie-niels models: their Sketchfab descriptions (API, read 2026-12-28) say
+  "This is a backup of a Poly Asset named White Glasses / Glasses. Saved from Poly by Google".
+  Poly assets were CC BY 3.0 by their individual creators, and the archive holds many assets named
+  "Glasses" by different people, so the original author cannot be named. Dropped rather than
+  credited to the uploader; the allowed licence set stays CC BY 4.0 / CC0.
+- `homeseek.sim.home.Home` wraps one HSSD home: RGB, depth (metres, float32) and semantic
+  (int32) from a 1.25 m camera, 79 degrees wide, 20 degrees down, 640x480; navmesh with a 0.25 m
+  agent radius and 1.4 m height, static objects included, built once. Added glasses are
+  kinematic and not in the navmesh: they lie on furniture, far below the step height. Physics is
+  enabled only because habitat-sim 0.3.3 returns None for scene objects from its object manager
+  when it is off; the simulation is never stepped. Glasses get semantic ids from 10000 up.
+  `obstacle_boxes()[i]` is the box of `object_instances[i]` (checked in the sim tests). A pair's
+  position is the bottom centre of its mesh box, taken from the GLB, not from habitat-sim's
+  looser box of per-mesh boxes; the template's centre-of-mass shift is switched off.
+- Contact sheet `results/02_glasses/catalog_sheet.png` (numbers in `catalog_sheet.json`): every
+  model at one table spot in pilot home 102816756, seen from 0.8 m front-left and 1.5 m right
+  with the camera at 1.25 m but zoomed (45 degrees wide, 30 degrees down) so that the
+  attributes are readable.

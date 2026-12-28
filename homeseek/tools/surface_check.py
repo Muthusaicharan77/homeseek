@@ -20,6 +20,7 @@ import numpy as np
 from homeseek.geometry import world_to_habitat
 from homeseek.hssd import DATASET_CONFIG, HSSD_REVISION, ObjectIndex
 from homeseek.placement import sample_placement, scene_surfaces
+from homeseek.sim.home import gpu_device_id
 from homeseek.tools.surface_summary import CATEGORIES, FOOTPRINT
 
 HEIGHT = 0.4  # m
@@ -35,7 +36,7 @@ def check_home(data: Path, scene_id: str, index: ObjectIndex) -> dict:
     cfg.scene_dataset_config_file = str(data / DATASET_CONFIG)
     cfg.scene_id = scene_id
     cfg.enable_physics = False
-    cfg.gpu_device_id = -1
+    cfg.gpu_device_id = gpu_device_id()
     spec = habitat_sim.CameraSensorSpec()
     spec.uuid, spec.sensor_type = "depth", habitat_sim.SensorType.DEPTH
     spec.resolution, spec.hfov, spec.position = [65, 65], 20.0, [0.0, 0.0, 0.0]

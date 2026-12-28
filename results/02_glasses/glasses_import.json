@@ -19,39 +19,46 @@
  },
  "eyewear_licence_kept": 215,
  "eyewear_licence_rejected": 7,
- "candidates_downloaded": 30,
+ "candidates_downloaded": 26,
  "candidates_rejected": {},
- "catalogue_size": 39,
+ "candidates_dropped": {
+  "9eeebcf9bead483d8fdf200a068c7013": "re-upload of a Google Poly asset whose author is not named (CC BY 3.0 by an unknown Poly user); provenance unclear",
+  "7b93e171b4914934aee65ac10d56d94e": "re-upload of a Google Poly asset whose author is not named (CC BY 3.0 by an unknown Poly user); provenance unclear",
+  "1b3ce0d47a7742619e959d729918a6b1": "pale green frame: no word for it in the attribute set",
+  "c64164760318411588b90671b76adb9c": "only the frame front, no temples"
+ },
+ "catalogue_size": 35,
  "models_by_source": {
   "hssd": 3,
-  "objaverse": 30,
+  "objaverse": 26,
   "tint": 6
  },
  "models_by_licence": {
-  "CC-BY-4.0": 36,
+  "CC-BY-4.0": 32,
   "CC-BY-NC-4.0 (HSSD)": 3
  },
  "distinct_descriptions": 19,
- "sunglasses_descriptions": 8,
+ "sunglasses_descriptions": 12,
  "descriptions": [
-  "the black aviator full-rim glasses",
   "the black aviator full-rim sunglasses",
-  "the black cat-eye full-rim glasses",
+  "the black cat-eye full-rim sunglasses",
+  "the black oval full-rim sunglasses",
   "the black rectangular full-rim glasses",
   "the black rectangular full-rim sunglasses",
   "the black round full-rim glasses",
   "the black round full-rim sunglasses",
-  "the blue rectangular full-rim sunglasses",
   "the blue round full-rim glasses",
+  "the blue round full-rim sunglasses",
+  "the brown aviator full-rim sunglasses",
   "the brown rectangular full-rim glasses",
   "the brown rectangular full-rim sunglasses",
   "the gold aviator full-rim sunglasses",
-  "the gold round full-rim glasses",
-  "the red cat-eye full-rim glasses",
-  "the red rectangular full-rim glasses",
-  "the silver aviator full-rim sunglasses",
-  "the silver rectangular full-rim glasses",
-  "the white rectangular full-rim glasses",
-  "the white rectangular full-rim sunglasses"
- ]
+  "the red cat-eye full-rim sunglasses",
+  "the red oval full-rim glasses",
+  "the red square full-rim glasses",
+  "the silver round full-rim glasses",
+  "the silver round full-rim sunglasses",
+  "the white oval full-rim sunglasses"
+ ],
+ "tints_skipped": {}
 }

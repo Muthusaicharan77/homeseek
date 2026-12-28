@@ -1,0 +1,441 @@
+{
+ "scene": "102816756",
+ "position_world": [
+  9.03,
+  5.7087,
+  0.762
+ ],
+ "yaw": 1.3544,
+ "views": [
+  [
+   "front-left",
+   0.8
+  ],
+  [
+   "right",
+   1.5
+  ]
+ ],
+ "models": {
+  "74719799dd6db4311fb6cb0a62f9e2892006e2b7": {
+   "description": "the black rectangular full-rim glasses",
+   "pixels": [
+    1449,
+    557
+   ],
+   "size_cm_width_depth_height": [
+    15.1,
+    4.7,
+    3.5
+   ]
+  },
+  "d2c0aeb28407ba01f6934b50e7078b6a7103f49a": {
+   "description": "the black oval full-rim sunglasses",
+   "pixels": [
+    2561,
+    763
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    16.5,
+    4.3
+   ]
+  },
+  "e903b2fc42ecaa04ba1facfed58e4e7ae4795c51": {
+   "description": "the black rectangular full-rim glasses",
+   "pixels": [
+    2547,
+    857
+   ],
+   "size_cm_width_depth_height": [
+    14.5,
+    14.9,
+    4.3
+   ]
+  },
+  "00d1cb5aa82745228a3b764c97f867de": {
+   "description": "the black aviator full-rim sunglasses",
+   "pixels": [
+    2029,
+    345
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    14.4,
+    5.2
+   ]
+  },
+  "97a01b34ff944f928e39fb947b1ed09d": {
+   "description": "the black round full-rim glasses",
+   "pixels": [
+    2389,
+    380
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    14.2,
+    4.8
+   ]
+  },
+  "2db7e238fad644719a7d2d6237f4b177": {
+   "description": "the black cat-eye full-rim sunglasses",
+   "pixels": [
+    2167,
+    386
+   ],
+   "size_cm_width_depth_height": [
+    14.5,
+    8.0,
+    5.1
+   ]
+  },
+  "a9e9aef9d630407f9956eca64d54719e": {
+   "description": "the black cat-eye full-rim sunglasses",
+   "pixels": [
+    2038,
+    393
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.9,
+    3.6
+   ]
+  },
+  "a9de4519ecf84395a16f0852fbc1f058": {
+   "description": "the black round full-rim sunglasses",
+   "pixels": [
+    1971,
+    263
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    13.7,
+    4.7
+   ]
+  },
+  "ecf02296184a4d8f99185f932c65dc28": {
+   "description": "the black round full-rim sunglasses",
+   "pixels": [
+    2369,
+    258
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.5,
+    5.8
+   ]
+  },
+  "2dfdd57b93224b0cb2f72015deac0978": {
+   "description": "the red square full-rim glasses",
+   "pixels": [
+    920,
+    246
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    13.5,
+    5.3
+   ]
+  },
+  "97ee5b77987b47d79e474d0668dabe54": {
+   "description": "the red oval full-rim glasses",
+   "pixels": [
+    1122,
+    296
+   ],
+   "size_cm_width_depth_height": [
+    16.1,
+    6.2,
+    2.8
+   ]
+  },
+  "85acf3d110314662b2f502d868913538": {
+   "description": "the brown rectangular full-rim sunglasses",
+   "pixels": [
+    1599,
+    112
+   ],
+   "size_cm_width_depth_height": [
+    14.6,
+    7.4,
+    3.4
+   ]
+  },
+  "79423b5af040464495ebd44e5e9f6390": {
+   "description": "the white oval full-rim sunglasses",
+   "pixels": [
+    2521,
+    638
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    14.1,
+    4.4
+   ]
+  },
+  "69d530f7e6bd45b9b3d9f16dae627348": {
+   "description": "the black rectangular full-rim sunglasses",
+   "pixels": [
+    2873,
+    664
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    12.5,
+    4.6
+   ]
+  },
+  "59d9581baffd46f7941a6188b77a18c6": {
+   "description": "the brown rectangular full-rim sunglasses",
+   "pixels": [
+    2887,
+    586
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.4,
+    4.6
+   ]
+  },
+  "5594893683184664b166db8a28a55bc0": {
+   "description": "the black rectangular full-rim sunglasses",
+   "pixels": [
+    3677,
+    886
+   ],
+   "size_cm_width_depth_height": [
+    14.6,
+    15.6,
+    5.4
+   ]
+  },
+  "88fab00e70e642aa96aaa331289ed05f": {
+   "description": "the black rectangular full-rim sunglasses",
+   "pixels": [
+    3197,
+    1073
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    15.6,
+    5.4
+   ]
+  },
+  "7f7155d68356435e916fa4b80b4468ca": {
+   "description": "the black round full-rim sunglasses",
+   "pixels": [
+    2427,
+    325
+   ],
+   "size_cm_width_depth_height": [
+    14.2,
+    12.5,
+    5.8
+   ]
+  },
+  "ebd73da0dd6f45e49a3c93212e5daf45": {
+   "description": "the black rectangular full-rim glasses",
+   "pixels": [
+    1694,
+    377
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    9.0,
+    4.9
+   ]
+  },
+  "b989fd5beb7a4694a67ad4ec3ca31bbd": {
+   "description": "the silver round full-rim glasses",
+   "pixels": [
+    787,
+    223
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.9,
+    5.5
+   ]
+  },
+  "c601af58d0874673ab9d2032863fa30a": {
+   "description": "the silver round full-rim sunglasses",
+   "pixels": [
+    2137,
+    384
+   ],
+   "size_cm_width_depth_height": [
+    14.2,
+    14.7,
+    5.0
+   ]
+  },
+  "c3603763da7c41359f58f7943bf06ab6": {
+   "description": "the black rectangular full-rim glasses",
+   "pixels": [
+    1296,
+    401
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.3,
+    4.6
+   ]
+  },
+  "b74c7b814fc646de8ec874abfc72d722": {
+   "description": "the brown aviator full-rim sunglasses",
+   "pixels": [
+    2325,
+    435
+   ],
+   "size_cm_width_depth_height": [
+    14.3,
+    15.6,
+    4.8
+   ]
+  },
+  "66a185f373c944a68dc09ee3ff19ab0f": {
+   "description": "the black aviator full-rim sunglasses",
+   "pixels": [
+    2468,
+    343
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    14.6,
+    4.9
+   ]
+  },
+  "3b69e3eaef614f76aaeb52ca451eeeb2": {
+   "description": "the black round full-rim glasses",
+   "pixels": [
+    2336,
+    129
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    12.6,
+    5.6
+   ]
+  },
+  "d35bd3291ea5409db09c8bd6ab7acc4f": {
+   "description": "the black rectangular full-rim sunglasses",
+   "pixels": [
+    2171,
+    241
+   ],
+   "size_cm_width_depth_height": [
+    14.2,
+    8.7,
+    4.9
+   ]
+  },
+  "e4f348e98ceb45e3abc77da5b738f1b2": {
+   "description": "the black rectangular full-rim glasses",
+   "pixels": [
+    1560,
+    538
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    14.7,
+    4.5
+   ]
+  },
+  "727fcd6989e7473a9df1f23af9d21cbd": {
+   "description": "the black aviator full-rim sunglasses",
+   "pixels": [
+    2139,
+    378
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    14.7,
+    5.3
+   ]
+  },
+  "680d580873354071972160a3a9ee6659": {
+   "description": "the silver round full-rim sunglasses",
+   "pixels": [
+    1889,
+    410
+   ],
+   "size_cm_width_depth_height": [
+    15.7,
+    14.6,
+    5.0
+   ]
+  },
+  "97a01b34ff944f928e39fb947b1ed09d-blue": {
+   "description": "the blue round full-rim glasses",
+   "pixels": [
+    2389,
+    380
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    14.2,
+    4.8
+   ]
+  },
+  "2db7e238fad644719a7d2d6237f4b177-red": {
+   "description": "the red cat-eye full-rim sunglasses",
+   "pixels": [
+    2167,
+    386
+   ],
+   "size_cm_width_depth_height": [
+    14.5,
+    8.0,
+    5.1
+   ]
+  },
+  "c3603763da7c41359f58f7943bf06ab6-brown": {
+   "description": "the brown rectangular full-rim glasses",
+   "pixels": [
+    1296,
+    401
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    11.3,
+    4.6
+   ]
+  },
+  "3b69e3eaef614f76aaeb52ca451eeeb2-silver": {
+   "description": "the silver round full-rim glasses",
+   "pixels": [
+    2336,
+    129
+   ],
+   "size_cm_width_depth_height": [
+    14.1,
+    12.6,
+    5.6
+   ]
+  },
+  "00d1cb5aa82745228a3b764c97f867de-gold": {
+   "description": "the gold aviator full-rim sunglasses",
+   "pixels": [
+    2029,
+    345
+   ],
+   "size_cm_width_depth_height": [
+    14.0,
+    14.4,
+    5.2
+   ]
+  },
+  "c601af58d0874673ab9d2032863fa30a-blue": {
+   "description": "the blue round full-rim sunglasses",
+   "pixels": [
+    2137,
+    384
+   ],
+   "size_cm_width_depth_height": [
+    14.2,
+    14.7,
+    5.0
+   ]
+  }
+ }
+}

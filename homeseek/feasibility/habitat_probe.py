@@ -10,7 +10,6 @@ not gated; an HF_TOKEN is used if one is set). ``measure`` loads it, renders RGB
 
 import argparse
 import json
-import os
 import random
 import time
 from pathlib import Path
@@ -18,11 +17,11 @@ from typing import Any
 
 from homeseek.feasibility import emit, hf_token, python_version
 from homeseek.hssd import DATASET_CONFIG, HSSD_REPO, HSSD_REVISION, scene_files
+from homeseek.sim.home import NVIDIA_EGL, gpu_device_id, setup_gpu_egl  # noqa: F401
 
 # Smallest scene of the 168 in scenes/ by download size (stage + its objects): about 15 MB,
 # 61 object instances of 38 models, no articulated objects. See docs/decisions.md.
 SCENE = "107734119_175999932"
-NVIDIA_EGL = Path("/usr/local/nvidia/lib64/libEGL_nvidia.so.0")  # Kaggle
 
 
 def download(out: Path, scene_id: str = SCENE) -> dict[str, Any]:
@@ -47,16 +46,6 @@ def download(out: Path, scene_id: str = SCENE) -> dict[str, Any]:
     return info
 
 
-def setup_gpu_egl() -> None:
-    """Register the NVIDIA EGL vendor library (Kaggle only registers Mesa's)."""
-    if "__EGL_VENDOR_LIBRARY_FILENAMES" in os.environ or not NVIDIA_EGL.exists():
-        return
-    icd = Path("/tmp/10_nvidia_egl.json")
-    icd.write_text(json.dumps({"file_format_version": "1.0.0",
-                               "ICD": {"library_path": str(NVIDIA_EGL)}}))
-    os.environ["__EGL_VENDOR_LIBRARY_FILENAMES"] = str(icd)
-
-
 def make_sim(data: Path, width: int, height: int, scene_id: str = SCENE, depth_only=False):
     """A Simulator on the downloaded scene with RGB and/or depth sensors at width x height."""
     import habitat_sim
@@ -65,9 +54,7 @@ def make_sim(data: Path, width: int, height: int, scene_id: str = SCENE, depth_o
     sim_cfg.scene_dataset_config_file = str(data / DATASET_CONFIG)
     sim_cfg.scene_id = scene_id
     sim_cfg.enable_physics = False
-    # CUDA device 0 on NVIDIA (Kaggle); -1 lets EGL pick the device on AMD/Intel (laptop), where
-    # asking for a CUDA device fails with "unable to find CUDA device 0".
-    sim_cfg.gpu_device_id = 0 if NVIDIA_EGL.exists() else -1
+    sim_cfg.gpu_device_id = gpu_device_id()
     specs = []
     kinds = [("depth", habitat_sim.SensorType.DEPTH)]
     if not depth_only:

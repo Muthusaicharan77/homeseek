@@ -1,8 +1,8 @@
 # Credits for the glasses models
 
 No model file is stored in this repository. `homeseek/tools/import_glasses.py` downloads
-them. Every model is scaled to a width of 0.14 m for the simulation; recoloured variants
-replace the base colours and textures of the frame.
+them. Every model is turned upright and scaled so that its frame front is 0.14 m wide for
+the simulation; recoloured variants replace the base colours and textures of the frame.
 
 ## HSSD (CC BY-NC 4.0)
 
@@ -33,8 +33,6 @@ Licences: <https://creativecommons.org/licenses/by/4.0/>,
 | Open Glasses Red | ReneeClaudeS | CC-BY-4.0 | <https://sketchfab.com/3d-models/2dfdd57b93224b0cb2f72015deac0978> |  |
 | Glasses in Red | ReneeClaudeS | CC-BY-4.0 | <https://sketchfab.com/3d-models/97ee5b77987b47d79e474d0668dabe54> |  |
 | Red Bezel | TheDoctorWhoThe | CC-BY-4.0 | <https://sketchfab.com/3d-models/85acf3d110314662b2f502d868913538> |  |
-| White Glasses from Poly by Google | ie-niels | CC-BY-4.0 | <https://sketchfab.com/3d-models/9eeebcf9bead483d8fdf200a068c7013> |  |
-| Glasses from Poly by Google | ie-niels | CC-BY-4.0 | <https://sketchfab.com/3d-models/7b93e171b4914934aee65ac10d56d94e> | brown |
 | White sunglasses | assetfactory | CC-BY-4.0 | <https://sketchfab.com/3d-models/79423b5af040464495ebd44e5e9f6390> |  |
 | Dark sunglasses | assetfactory | CC-BY-4.0 | <https://sketchfab.com/3d-models/69d530f7e6bd45b9b3d9f16dae627348> |  |
 | Wooden Sunglasses | miha_m | CC-BY-4.0 | <https://sketchfab.com/3d-models/59d9581baffd46f7941a6188b77a18c6> |  |
@@ -44,13 +42,11 @@ Licences: <https://creativecommons.org/licenses/by/4.0/>,
 | Nerd Glasses | chrisworld | CC-BY-4.0 | <https://sketchfab.com/3d-models/ebd73da0dd6f45e49a3c93212e5daf45> |  |
 | Cirlce Glasses LOW POLY | S4FIRA | CC-BY-4.0 | <https://sketchfab.com/3d-models/b989fd5beb7a4694a67ad4ec3ca31bbd> |  |
 | Slim-Shades | ddeal | CC-BY-4.0 | <https://sketchfab.com/3d-models/c601af58d0874673ab9d2032863fa30a> | blue |
-| Black Glasses | cianurito | CC-BY-4.0 | <https://sketchfab.com/3d-models/c3603763da7c41359f58f7943bf06ab6> |  |
+| Black Glasses | cianurito | CC-BY-4.0 | <https://sketchfab.com/3d-models/c3603763da7c41359f58f7943bf06ab6> | brown |
 | Aviators | KeenanBabcock | CC-BY-4.0 | <https://sketchfab.com/3d-models/b74c7b814fc646de8ec874abfc72d722> |  |
 | Glasses_Aviators | dustinmaxwell | CC-BY-4.0 | <https://sketchfab.com/3d-models/66a185f373c944a68dc09ee3ff19ab0f> |  |
 | Realistic Simple Glasses | fatihmcnn | CC-BY-4.0 | <https://sketchfab.com/3d-models/3b69e3eaef614f76aaeb52ca451eeeb2> | silver |
 | Simple modern Glasses | imperioame | CC-BY-4.0 | <https://sketchfab.com/3d-models/d35bd3291ea5409db09c8bd6ab7acc4f> |  |
 | Glasses 10k Polygons | Sbell_Reality3D | CC-BY-4.0 | <https://sketchfab.com/3d-models/e4f348e98ceb45e3abc77da5b738f1b2> |  |
 | Aviator titanium sunglasses | mrdicktwink | CC-BY-4.0 | <https://sketchfab.com/3d-models/727fcd6989e7473a9df1f23af9d21cbd> |  |
-| Serenity Collection Glasses | anthonywinchcombe | CC-BY-4.0 | <https://sketchfab.com/3d-models/1b3ce0d47a7742619e959d729918a6b1> |  |
-| New Tomford2 | somah37 | CC-BY-4.0 | <https://sketchfab.com/3d-models/c64164760318411588b90671b76adb9c> |  |
 | Hipster glasses eyewear spectacles | MVPberlin | CC-BY-4.0 | <https://sketchfab.com/3d-models/680d580873354071972160a3a9ee6659> |  |

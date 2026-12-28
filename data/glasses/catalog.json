@@ -23,9 +23,9 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "black",
-   "shape": "rectangular",
+   "shape": "oval",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -85,7 +85,7 @@
    "frame_colour": "black",
    "shape": "cat-eye",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -100,7 +100,7 @@
    "frame_colour": "black",
    "shape": "cat-eye",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -113,9 +113,9 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "black",
-   "shape": "aviator",
+   "shape": "round",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -143,7 +143,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "red",
-   "shape": "rectangular",
+   "shape": "square",
    "frame": "full-rim",
    "lens": "clear"
   },
@@ -158,7 +158,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "red",
-   "shape": "rectangular",
+   "shape": "oval",
    "frame": "full-rim",
    "lens": "clear"
   },
@@ -172,40 +172,10 @@
   "url": "https://sketchfab.com/3d-models/85acf3d110314662b2f502d868913538",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "red",
+   "frame_colour": "brown",
    "shape": "rectangular",
    "frame": "full-rim",
-   "lens": "clear"
-  },
-  "checked": false
- },
- {
-  "model_id": "9eeebcf9bead483d8fdf200a068c7013",
-  "source": "objaverse",
-  "licence": "CC-BY-4.0",
-  "author": "ie-niels",
-  "url": "https://sketchfab.com/3d-models/9eeebcf9bead483d8fdf200a068c7013",
-  "width_m": 0.14,
-  "attributes": {
-   "frame_colour": "white",
-   "shape": "rectangular",
-   "frame": "full-rim",
-   "lens": "clear"
-  },
-  "checked": false
- },
- {
-  "model_id": "7b93e171b4914934aee65ac10d56d94e",
-  "source": "objaverse",
-  "licence": "CC-BY-4.0",
-  "author": "ie-niels",
-  "url": "https://sketchfab.com/3d-models/7b93e171b4914934aee65ac10d56d94e",
-  "width_m": 0.14,
-  "attributes": {
-   "frame_colour": "black",
-   "shape": "rectangular",
-   "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -218,7 +188,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "white",
-   "shape": "rectangular",
+   "shape": "oval",
    "frame": "full-rim",
    "lens": "tinted"
   },
@@ -280,7 +250,7 @@
    "frame_colour": "black",
    "shape": "rectangular",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -292,10 +262,10 @@
   "url": "https://sketchfab.com/3d-models/7f7155d68356435e916fa4b80b4468ca",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "gold",
+   "frame_colour": "black",
    "shape": "round",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -322,7 +292,7 @@
   "url": "https://sketchfab.com/3d-models/b989fd5beb7a4694a67ad4ec3ca31bbd",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "black",
+   "frame_colour": "silver",
    "shape": "round",
    "frame": "full-rim",
    "lens": "clear"
@@ -337,8 +307,8 @@
   "url": "https://sketchfab.com/3d-models/c601af58d0874673ab9d2032863fa30a",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "black",
-   "shape": "rectangular",
+   "frame_colour": "silver",
+   "shape": "round",
    "frame": "full-rim",
    "lens": "tinted"
   },
@@ -367,7 +337,7 @@
   "url": "https://sketchfab.com/3d-models/b74c7b814fc646de8ec874abfc72d722",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "gold",
+   "frame_colour": "brown",
    "shape": "aviator",
    "frame": "full-rim",
    "lens": "tinted"
@@ -382,7 +352,7 @@
   "url": "https://sketchfab.com/3d-models/66a185f373c944a68dc09ee3ff19ab0f",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "gold",
+   "frame_colour": "black",
    "shape": "aviator",
    "frame": "full-rim",
    "lens": "tinted"
@@ -398,7 +368,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "black",
-   "shape": "rectangular",
+   "shape": "round",
    "frame": "full-rim",
    "lens": "clear"
   },
@@ -415,7 +385,7 @@
    "frame_colour": "black",
    "shape": "rectangular",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -442,40 +412,10 @@
   "url": "https://sketchfab.com/3d-models/727fcd6989e7473a9df1f23af9d21cbd",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "silver",
+   "frame_colour": "black",
    "shape": "aviator",
    "frame": "full-rim",
    "lens": "tinted"
-  },
-  "checked": false
- },
- {
-  "model_id": "1b3ce0d47a7742619e959d729918a6b1",
-  "source": "objaverse",
-  "licence": "CC-BY-4.0",
-  "author": "anthonywinchcombe",
-  "url": "https://sketchfab.com/3d-models/1b3ce0d47a7742619e959d729918a6b1",
-  "width_m": 0.14,
-  "attributes": {
-   "frame_colour": "black",
-   "shape": "rectangular",
-   "frame": "full-rim",
-   "lens": "clear"
-  },
-  "checked": false
- },
- {
-  "model_id": "c64164760318411588b90671b76adb9c",
-  "source": "objaverse",
-  "licence": "CC-BY-4.0",
-  "author": "somah37",
-  "url": "https://sketchfab.com/3d-models/c64164760318411588b90671b76adb9c",
-  "width_m": 0.14,
-  "attributes": {
-   "frame_colour": "black",
-   "shape": "rectangular",
-   "frame": "full-rim",
-   "lens": "clear"
   },
   "checked": false
  },
@@ -487,10 +427,10 @@
   "url": "https://sketchfab.com/3d-models/680d580873354071972160a3a9ee6659",
   "width_m": 0.14,
   "attributes": {
-   "frame_colour": "black",
-   "shape": "rectangular",
+   "frame_colour": "silver",
+   "shape": "round",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
@@ -520,16 +460,16 @@
    "frame_colour": "red",
    "shape": "cat-eye",
    "frame": "full-rim",
-   "lens": "clear"
+   "lens": "tinted"
   },
   "checked": false
  },
  {
-  "model_id": "7b93e171b4914934aee65ac10d56d94e-brown",
-  "source": "tint:7b93e171b4914934aee65ac10d56d94e",
+  "model_id": "c3603763da7c41359f58f7943bf06ab6-brown",
+  "source": "tint:c3603763da7c41359f58f7943bf06ab6",
   "licence": "CC-BY-4.0",
-  "author": "ie-niels",
-  "url": "https://sketchfab.com/3d-models/7b93e171b4914934aee65ac10d56d94e",
+  "author": "cianurito",
+  "url": "https://sketchfab.com/3d-models/c3603763da7c41359f58f7943bf06ab6",
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "brown",
@@ -548,7 +488,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "silver",
-   "shape": "rectangular",
+   "shape": "round",
    "frame": "full-rim",
    "lens": "clear"
   },
@@ -578,7 +518,7 @@
   "width_m": 0.14,
   "attributes": {
    "frame_colour": "blue",
-   "shape": "rectangular",
+   "shape": "round",
    "frame": "full-rim",
    "lens": "tinted"
   },

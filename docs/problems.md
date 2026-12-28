@@ -218,3 +218,52 @@ Every problem met while building, with each attempted fix and its result.
 - Result: all 30 load in habitat-sim, but nobody has looked at them yet. Every catalogue entry
   has `checked: false`: attributes are guesses from names, and `up` / `front` come from the mesh
   extents. Both are checked on the contact sheet.
+- Task 4: looked at on renders. Orientation, scale and attributes were corrected (entries below),
+  four models dropped (`candidates_dropped` in `results/02_glasses/glasses_import.json`); the
+  author's own check of every description is still open.
+
+## 2026-12-28: glasses stood on their heads in habitat-sim
+
+- Problem: on the first contact sheet most Objaverse pairs were upside down (temples joined the
+  bottom of the frame, cat-eye and aviator shapes inverted). Their configs had `front` [0, 0, 1];
+  habitat-sim turns a model by the shortest arc from its front to -z, which for +z is a half turn
+  about an arbitrary axis, here x.
+- Tried: baking the turn into the GLB (a new root node) and writing Habitat's default up / front.
+- Result: fixed; renders from the front, right and back show every pair upright, lenses forward.
+
+## 2026-12-28: some glasses models sit turned in their files
+
+- Problem: three models (`3b69e3ea...`, `d35bd329...`, `e4f348e9...`) had about equal x and z
+  extents; the axis-aligned guess picked a diagonal, scaled them to the wrong width (25 cm across)
+  and pointed them sideways.
+- Tried: searching the horizontal direction about which the area is most mirror-symmetric and
+  pinning that front in `ORIENTATION`.
+- Result: fixed; all three are 14 cm across the front and face forward on the sheet.
+
+## 2026-12-28: glasses sank into the table
+
+- Problem: with the pair anchored by habitat-sim's box, five models disappeared into the table
+  top and others hovered. habitat-sim moves a template's mesh by its computed centre of mass, and
+  its box is a box of per-mesh boxes, loose where GLB nodes are turned.
+- Tried: anchoring on the GLB's own triangle bounds (scale applied) and switching off the centre
+  of mass shift on the template (`compute_COM_from_shape = False`, `com = 0`).
+- Result: fixed; a sim test puts every catalogue model on one table spot and requires 30 or more
+  semantic pixels from 1 m. habitat-sim's box is still used for scene objects
+  (`obstacle_boxes`), where it may be loose.
+
+## 2026-12-28: tinted lenses looked clear from one side
+
+- Problem: several pairs have lenses that are one sheet of triangles; from behind they were
+  invisible, so sunglasses looked like clear glasses from one side. Setting the lens materials
+  `doubleSided` changed nothing in habitat-sim 0.3.3.
+- Tried: a second copy of every lens primitive with its triangles turned around.
+- Result: fixed on the probe renders (front and back both dark).
+
+## 2026-12-28: metal frames render nearly black
+
+- Problem: habitat-sim has no environment lighting, so metallic gold or silver frames look
+  black; a gold tint barely showed on the thin wire aviator.
+- Tried: recoloured variants set `metallicFactor` 0. Base models are left as they are and
+  described by what the renders show (e.g. the "JOHN LENON'S GLASSES" gold frame reads black).
+- Result: tints show; base model colours follow the renders, not the model names.
+
