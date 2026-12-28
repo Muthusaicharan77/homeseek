@@ -29,8 +29,8 @@ def test_roundtrip(tmp_path):
     assert eps[1].move is None and eps[1].humans[0].speed == 1.0
     assert eps[0].start == Pose2D(0.5, -1.0, 1.57)
     assert len(eps[0].distractors) == 2
-    assert eps[0].target.position == (2.0, 0.4, 3.0)
-    assert eps[0].move.new_position == (-3.0, 0.4, 1.0)
+    assert eps[0].target.position == (2.0, 3.0, 0.4)  # world frame: height on z
+    assert eps[0].move.new_position == (-3.0, 1.0, 0.4)
     assert eps[1].humans[0].waypoints == [(0.0, 1.0), (2.0, 1.0)]
 
 
@@ -87,3 +87,12 @@ def test_malformed_values_rejected(tmp_path):
     path.write_text("\n{not json\n")
     with pytest.raises(EpisodeFormatError, match=r"line 2.*JSON"):
         load_episodes(path)
+
+
+def test_fixture_positions_are_in_the_world_frame():
+    """Episodes are stored in the z-up world frame: every object stands at a floor-level z."""
+    for ep in load_episodes(FIX / "episodes_ok.jsonl"):
+        for obj in [ep.target, *ep.distractors]:
+            assert 0.0 <= obj.position[2] <= 0.5, obj.instance_id
+        if ep.move is not None:
+            assert 0.0 <= ep.move.new_position[2] <= 0.5

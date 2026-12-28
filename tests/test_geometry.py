@@ -63,3 +63,87 @@ def test_world_to_robot_batch_puts_left_on_positive_y():
     r = Pose2D(1.0, 2.0, np.pi / 2)  # facing world +y, so world -x is on the left
     points = np.array([[0.0, 2.0, 7.0], [1.0, 1.0, 7.0]])
     np.testing.assert_allclose(world_to_robot_xy(points, r), [[0.0, 1.0], [-1.0, 0.0]], atol=1e-9)
+
+
+# Habitat frame (y up, forward -z, right +x) and the project world frame (REP-103: x forward,
+# y left, z up).
+
+
+def test_habitat_point_maps_to_world():
+    from homeseek.geometry import habitat_to_world
+
+    # Habitat forward (-z) is world +x, Habitat right (+x) is world -y, Habitat up (+y) is world +z
+    np.testing.assert_allclose(habitat_to_world([0.0, 0.0, -1.0]), [1.0, 0.0, 0.0], atol=0)
+    np.testing.assert_allclose(habitat_to_world([1.0, 0.0, 0.0]), [0.0, -1.0, 0.0], atol=0)
+    np.testing.assert_allclose(habitat_to_world([1.0, 2.0, 3.0]), [-3.0, -1.0, 2.0])
+
+
+def test_habitat_world_points_round_trip_in_batches():
+    from homeseek.geometry import habitat_to_world, world_to_habitat
+
+    pts = np.random.default_rng(0).normal(size=(5, 3))
+    assert habitat_to_world(pts).shape == (5, 3)
+    np.testing.assert_allclose(world_to_habitat(habitat_to_world(pts)), pts, atol=1e-12)
+    np.testing.assert_allclose(habitat_to_world(world_to_habitat(pts)), pts, atol=1e-12)
+
+
+def test_habitat_to_world_is_a_proper_rotation():
+    from homeseek.geometry import habitat_to_world
+
+    R = habitat_to_world(np.eye(3)).T  # column i is the image of Habitat axis i
+    np.testing.assert_allclose(R @ R.T, np.eye(3), atol=0)
+    assert np.linalg.det(R) == pytest.approx(1.0)
+
+
+def test_point_shape_is_checked():
+    from homeseek.geometry import habitat_to_world, world_to_habitat
+
+    for fn in (habitat_to_world, world_to_habitat):
+        with pytest.raises(ValueError, match="shape"):
+            fn([1.0, 2.0])
+
+
+def test_habitat_quaternion_heading():
+    from homeseek.geometry import habitat_quat_to_yaw
+
+    assert habitat_quat_to_yaw([1.0, 0.0, 0.0, 0.0]) == 0.0  # identity faces Habitat -z, world +x
+    # a quarter turn about Habitat +y faces Habitat -x, which is world +y (left): yaw +pi/2
+    c = np.sqrt(0.5)
+    assert habitat_quat_to_yaw([c, 0.0, c, 0.0]) == pytest.approx(np.pi / 2)
+    assert habitat_quat_to_yaw([2 * c, 0.0, 2 * c, 0.0]) == pytest.approx(np.pi / 2)  # not unit
+
+
+def test_habitat_quaternion_object_with_wxyz_attributes():
+    from types import SimpleNamespace
+
+    from homeseek.geometry import habitat_quat_to_yaw
+
+    q = SimpleNamespace(w=np.cos(0.3), x=0.0, y=np.sin(0.3), z=0.0)
+    assert habitat_quat_to_yaw(q) == pytest.approx(0.6)
+
+
+@pytest.mark.parametrize("yaw", [0.0, 0.5, -1.2, 3.0, -3.0])
+def test_yaw_habitat_quaternion_round_trip(yaw):
+    from homeseek.geometry import habitat_quat_to_yaw, yaw_to_habitat_quat
+
+    q = yaw_to_habitat_quat(yaw)
+    assert q.shape == (4,) and np.linalg.norm(q) == pytest.approx(1.0)
+    assert habitat_quat_to_yaw(q) == pytest.approx(yaw)
+
+
+def test_heading_agrees_with_point_mapping():
+    from homeseek.geometry import habitat_to_world, yaw_to_habitat_quat
+
+    yaw = 0.7
+    w, x, y, z = yaw_to_habitat_quat(yaw)
+    # rotate Habitat forward (0, 0, -1) by q with the standard rotation matrix
+    forward = -np.array([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)])
+    np.testing.assert_allclose(habitat_to_world(forward), [np.cos(yaw), np.sin(yaw), 0.0],
+                               atol=1e-12)
+
+
+def test_zero_quaternion_raises():
+    from homeseek.geometry import habitat_quat_to_yaw
+
+    with pytest.raises(ValueError):
+        habitat_quat_to_yaw([0.0, 0.0, 0.0, 0.0])

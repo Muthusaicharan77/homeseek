@@ -1,4 +1,11 @@
-"""Episode records and their strict JSONL form (one episode per line)."""
+"""Episode records and their strict JSONL form (one episode per line).
+
+Every position and yaw is in the project world frame (ROS REP-103): x forward / east, y left /
+north, z up, metres; yaw about +z, counter-clockwise from +x, radians. Object positions are
+(x, y, z) with the height on z; human waypoints and the start pose are on the floor (x, y).
+Episode generators convert Habitat coordinates with `homeseek.geometry.habitat_to_world` and
+`habitat_quat_to_yaw` before writing.
+"""
 
 from __future__ import annotations
 

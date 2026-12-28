@@ -101,3 +101,15 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Both NavDP checkpoints come from `InternRobotics/X-NavDP@7cee38a`: `navdp_pretrain.ckpt` and
   `x-navdp_posttrain.ckpt`. Both load with 0 missing keys. Inference on the T4: NavDP 270 ms
   (16 samples, 0.61 GB), X-NavDP 428 ms (8 samples, guided, 1.11 GB).
+
+## 2026-12-28: world frame
+
+- The project world frame is ROS REP-103, z up: x forward / east, y left / north, z up, metres;
+  yaw about +z, counter-clockwise from +x. Episodes are stored in it (object heights on z), and
+  memory, search, metrics and planners use it.
+- Habitat's frame (y up, forward -z, right +x) appears only at the simulator boundary.
+  `homeseek/geometry.py` has the one conversion pair: `habitat_to_world` / `world_to_habitat`
+  for points (world x = -Habitat z, world y = -Habitat x, world z = Habitat y; a proper rotation)
+  and `habitat_quat_to_yaw` / `yaw_to_habitat_quat` for headings. Quaternions are (w, x, y, z),
+  as numpy-quaternion gives them; habitat-lab episode JSON stores [x, y, z, w] and must be
+  reordered first. A Habitat agent with the identity rotation faces world +x (yaw 0).

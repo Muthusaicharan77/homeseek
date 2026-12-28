@@ -1,12 +1,18 @@
-"""Depth back-projection and the camera, world and robot frames.
+"""Depth back-projection and the camera, world, robot and Habitat frames.
 
-Camera frame: x right, y down, z forward. World frame: z up. Robot frame: x forward, y left.
+World frame (the project's frame, ROS REP-103): x forward / east, y left / north, z up, metres.
+Yaw is about +z, counter-clockwise from +x. Episodes, memory, search and planners all use it.
+Robot frame: x forward, y left, z up. Camera frame (optical): x right, y down, z forward.
+Habitat frame (only at the simulator boundary): y up, forward -z, right +x. Convert with
+`habitat_to_world` / `world_to_habitat` for points and `habitat_quat_to_yaw` /
+`yaw_to_habitat_quat` for headings; nothing else in the project sees Habitat coordinates.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -63,3 +69,54 @@ def world_to_robot_xy(p_world: np.ndarray, robot: Pose2D) -> np.ndarray:
     """World points, shape (..., 2) or (..., 3), as (x forward, y left) in the robot frame."""
     T = pose2d_to_matrix(robot)
     return (p_world[..., :2] - T[:2, 3]) @ T[:2, :2]
+
+
+# Columns are the world images of the Habitat x, y and z axes: Habitat right (+x) is world -y,
+# Habitat up (+y) is world +z, Habitat back (+z) is world -x. A proper rotation (det +1).
+_R_WORLD_HAB = np.array([[0.0, 0.0, -1.0], [-1.0, 0.0, 0.0], [0.0, 1.0, 0.0]])
+
+
+def _points3(p: Any) -> np.ndarray:
+    arr = np.asarray(p, dtype=float)
+    if arr.shape[-1:] != (3,):
+        raise ValueError(f"points must have shape (3,) or (N, 3), got shape {arr.shape}")
+    return arr
+
+
+def habitat_to_world(p: Any) -> np.ndarray:
+    """Habitat points, shape (3,) or (N, 3), in the world frame."""
+    return _points3(p) @ _R_WORLD_HAB.T
+
+
+def world_to_habitat(p: Any) -> np.ndarray:
+    """World points, shape (3,) or (N, 3), in the Habitat frame."""
+    return _points3(p) @ _R_WORLD_HAB
+
+
+def _wxyz(q: Any) -> np.ndarray:
+    """A quaternion as a unit (w, x, y, z) array, from a sequence in that order or an object
+    with w, x, y, z attributes (numpy-quaternion). habitat-lab episode JSON stores [x, y, z, w]:
+    reorder before calling."""
+    if hasattr(q, "w"):
+        q = (q.w, q.x, q.y, q.z)
+    arr = np.asarray(q, dtype=float)
+    if arr.shape != (4,):
+        raise ValueError(f"quaternion must have 4 components, got shape {arr.shape}")
+    norm = np.linalg.norm(arr)
+    if not np.isfinite(norm) or norm == 0:
+        raise ValueError(f"quaternion must be finite and non-zero, got {arr}")
+    return arr / norm
+
+
+def habitat_quat_to_yaw(q: Any) -> float:
+    """World yaw of a Habitat rotation (w, x, y, z): the heading of its forward axis (-z),
+    projected on the floor. Identity faces world +x (yaw 0)."""
+    w, x, y, z = _wxyz(q)
+    forward_hab = -np.array([2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y)])
+    fx, fy, _ = habitat_to_world(forward_hab)
+    return math.atan2(fy, fx)
+
+
+def yaw_to_habitat_quat(yaw: float) -> np.ndarray:
+    """Habitat rotation (w, x, y, z) for a world yaw: a turn by yaw about Habitat +y (up)."""
+    return np.array([math.cos(yaw / 2), 0.0, math.sin(yaw / 2), 0.0])
