@@ -39,8 +39,9 @@ Notes on the model numbers:
   with 8 samples, run without robot state.
 - The training step is one AdamW step at batch 8 on a diffusion + critic loss with dummy data,
   in fp32. The RGB encoder is frozen; the depth encoder, memory transformer and decoder train
-  (113.67 M trainable parameters). This is the larger plausible set-up, so the memory figure is
-  an upper estimate for stage B at batch 8.
+  (113.67 M trainable parameters). The memory figure is the cost of one supervised diffusion +
+  critic step at batch 8. It has no extra critics or Q-heads, so RL post-training in stage B will
+  need more.
 - Before the run, the model probe was checked on CPU on the laptop (Python 3.13, torch 2.16).
 
 ## Laptop (development machine; `laptop.json`)

@@ -122,8 +122,9 @@ def navdp_train_step(net, batch: int) -> dict[str, Any]:
     """One AdamW step on a NavDP diffusion + critic loss at the given batch size.
 
     The RGB encoder stays frozen (NavDP's backbone runs it under no_grad and in eval mode); the
-    depth encoder, the memory transformer and the decoder train. This is the larger of the
-    plausible set-ups, so the memory is an upper estimate for stage B.
+    depth encoder, the memory transformer and the decoder train. The memory is the cost of one
+    supervised diffusion + critic step; RL post-training (extra critics, Q-heads, rollouts) will
+    need more.
     """
     import torch
     import torch.nn.functional as F

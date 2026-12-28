@@ -75,3 +75,18 @@ Every problem met while building, with each attempted fix and its result.
   probe sums every file under the output folder, and that probably includes huggingface_hub's
   `.cache` folder on Kaggle. Not checked; it does not affect the other numbers.
 - Result: fixed; there is no open problem from this run.
+
+## 2026-12-28: habitat-sim and ROS 2 Jazzy cannot share one environment (`same_env`)
+
+- Problem: habitat-sim 0.3.3 (conda channel `aihabitat`) is built only for Python 3.9.
+  RoboStack's `ros-jazzy-rclpy` / `ros2-rclpy` are built for Python 3.11, 3.12 and 3.14. So one
+  environment cannot hold both.
+- Tried: Kaggle run 3 did a dry-run solve, `micromamba create --dry-run -c conda-forge -c
+  aihabitat -c robostack-jazzy habitat-sim=0.3.3=*headless_linux* ros-jazzy-rclpy
+  ros-jazzy-sensor-msgs pyzmq`, kept in the run's `logs/same_env_solve.log`. It failed on
+  `python_abi`: habitat-sim needs `python_abi 3.9`, and every rclpy build "conflicts with any
+  installable versions" (`python_abi 3.11 / 3.12 / 3.14`).
+- Result: the run fell back to two environments joined by ZeroMQ (`bridge = "two_env_zmq"`):
+  habitat-sim on Python 3.9 sends depth images to an rclpy bridge on Python 3.12, which publishes
+  `sensor_msgs/Image`. All 200 images arrived, at 862.1 Hz on the T4 and 340.5 Hz on the laptop.
+  Accepted as the design.
