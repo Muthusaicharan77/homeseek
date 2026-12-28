@@ -37,6 +37,11 @@ Every problem met while building, with each attempted fix and its result.
   newer observation (see the decisions entry of the same date).
 - Result: fixed; covered by `test_moved_target_marked_missing_and_search_resumes` and
   `test_missed_candidate_reconsidered_after_new_observation`.
+- Later (2026-12-28, final review): the searcher kept that state privately, so memory itself never
+  changed its candidates and a second searcher would drive back to the empty spot. The miss time
+  (`Instance.last_missed`), the distractor flag and a correction log moved into memory; the
+  searcher filters with `rank(..., exclude_missed=True, exclude_distractors=True)`. Covered by
+  `test_second_searcher_on_the_same_memory_skips_the_missed_instance`.
 
 ## 2026-12-27: feasibility run 1 stopped at the HF_TOKEN check
 
@@ -90,3 +95,27 @@ Every problem met while building, with each attempted fix and its result.
   habitat-sim on Python 3.9 sends depth images to an rclpy bridge on Python 3.12, which publishes
   `sensor_msgs/Image`. All 200 images arrived, at 862.1 Hz on the T4 and 340.5 Hz on the laptop.
   Accepted as the design.
+
+## 2026-12-28: an unreachable candidate would be chased for ever (final review)
+
+- Problem: `Searcher.step` left `GOTO_CANDIDATE` only when the robot reached the goal. A candidate
+  behind a wall or on another floor kept the search in that state for good; an unreachable
+  frontier had the same effect in `EXPLORE`.
+- Tried: a `goal_failed` input on `step`. A failed candidate counts a visit and is skipped until
+  memory sees it again, without `report_missing` (unreachable says nothing about whether it is
+  there). A failed frontier is blacklisted, with a 0.25 m tolerance, for the rest of the search.
+- Result: fixed; covered by the `test_unreachable_*` and `test_failed_frontier_*` tests in
+  `tests/test_search.py`.
+
+## 2026-12-28: the close-up verdict blamed the target for a distractor (final review)
+
+- Problem: VERIFY took one similarity score of whatever was seen near the candidate. When the
+  target had moved and a look-alike stood at its old place, the low score of the look-alike made
+  the target a "distractor" (excluded for good) instead of "missing", so the correction never
+  happened.
+- Tried: the caller now reports a `Verdict` about the candidate's own instance: `SEEN` with the
+  score of the detection memory associated with it, `NOT_SEEN`, or `PENDING` (stays in VERIFY
+  for at most `max_verify_steps` decisions, then counts as not seen). A detection associated with
+  another instance is not a verdict on the candidate. Non-finite scores raise `ValueError`.
+- Result: fixed; covered by
+  `test_moved_target_with_distractor_at_old_place_blames_the_target_not_the_distractor`.

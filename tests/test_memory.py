@@ -144,3 +144,78 @@ def test_equal_similarity_up_to_rounding_is_ordered_by_confidence():
     m.report_missing(old, t=3)
     new = m.add(det("backpack", [4, 0, 0], e, t=4))
     assert [i for i, _ in m.rank(e)] == [new, old]
+
+
+# Correction state lives in memory (last_missed, distractor flag, correction log).
+
+
+def test_report_missing_sets_last_missed_and_logs_the_correction():
+    from homeseek.memory import Correction
+
+    m = SemanticMemory(MemoryConfig())
+    a = m.add(det("backpack", [0, 0, 0], E_BLUE, t=0))
+    assert m.get(a).last_missed is None and m.corrections() == []
+    m.report_missing(a, t=1.5)
+    assert m.get(a).last_missed == 1.5
+    assert m.corrections() == [Correction(a, 1.5, "missed")]
+
+
+def test_correction_log_records_stale_and_is_a_copy():
+    from homeseek.memory import Correction
+
+    m = SemanticMemory(MemoryConfig())
+    a = m.add(det("backpack", [0, 0, 0], E_BLUE, t=0))
+    for t in (1, 2, 3):
+        m.report_missing(a, t=t)
+    log = m.corrections()
+    assert [c.kind for c in log] == ["missed", "missed", "missed", "stale"]
+    assert log[-1] == Correction(a, 3, "stale")
+    log.clear()
+    assert len(m.corrections()) == 4
+
+
+def test_rank_can_skip_instances_missed_since_last_seen():
+    m = SemanticMemory(MemoryConfig())
+    a = m.add(det("backpack", [0, 0, 0], E_BLUE, t=0))
+    b = m.add(det("backpack", [3, 0, 0], E_BLACK, t=0))
+    m.report_missing(a, t=1)
+    assert [i for i, _ in m.rank(E_BLUE)] == [a, b]
+    assert [i for i, _ in m.rank(E_BLUE, exclude_missed=True)] == [b]
+    m.add(det("backpack", [0, 0, 0], E_BLUE, t=2))  # seen again after the miss
+    assert [i for i, _ in m.rank(E_BLUE, exclude_missed=True)] == [a, b]
+
+
+def test_report_distractor_flags_logs_and_keeps_confidence():
+    from homeseek.memory import Correction
+
+    m = SemanticMemory(MemoryConfig())
+    a = m.add(det("backpack", [0, 0, 0], E_BLUE, t=0))
+    m.report_distractor(a, t=4)
+    inst = m.get(a)
+    assert inst.distractor and inst.confidence == 1.0 and inst.last_missed is None
+    assert m.corrections() == [Correction(a, 4, "distractor")]
+    assert [i for i, _ in m.rank(E_BLUE)] == [a]
+    assert m.rank(E_BLUE, exclude_distractors=True) == []
+    m.add(det("backpack", [0, 0, 0], E_BLUE, t=5))  # seeing it again does not clear the flag
+    assert m.rank(E_BLUE, exclude_distractors=True) == []
+
+
+@pytest.mark.parametrize(
+    "embedding", [np.zeros(3), np.array([np.nan, 0.0, 0.0]), np.array([np.inf, 1.0, 0.0])]
+)
+def test_zero_or_non_finite_embeddings_raise(embedding):
+    m = SemanticMemory(MemoryConfig())
+    with pytest.raises(ValueError, match="embedding"):
+        m.add(det("backpack", [0, 0, 0], embedding, t=0))
+    assert m.instances() == []
+    m.add(det("backpack", [0, 0, 0], E_BLUE, t=0))
+    with pytest.raises(ValueError, match="embedding"):
+        m.rank(embedding)
+
+
+def test_semantic_memory_satisfies_memory_view():
+    from homeseek.memory import MemoryView
+
+    m: MemoryView = SemanticMemory(MemoryConfig())
+    for name in ("rank", "get", "report_missing", "report_distractor", "corrections"):
+        assert callable(getattr(m, name))

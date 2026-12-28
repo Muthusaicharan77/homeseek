@@ -44,6 +44,7 @@
   missing.
 - An instance that reaches `max_candidate_visits` (3) misses is never chosen again, even after
   new observations.
+- Revised 2026-12-28 (final review), see the entry of that date.
 
 ## 2026-12-27: feasibility run, install facts looked up before pinning
 
@@ -113,3 +114,27 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   and `habitat_quat_to_yaw` / `yaw_to_habitat_quat` for headings. Quaternions are (w, x, y, z),
   as numpy-quaternion gives them; habitat-lab episode JSON stores [x, y, z, w] and must be
   reordered first. A Habitat agent with the identity rotation faces world +x (yaw 0).
+
+## 2026-12-28: search and memory revision (final review)
+
+- Correction state lives in memory: `Instance.last_missed` (set by `report_missing`),
+  `Instance.distractor` (set by `report_distractor`) and an append-only correction log
+  (`corrections()`, kinds `missed`, `stale`, `distractor`). `rank` takes `exclude_missed`
+  (skips last_missed >= last_seen) and `exclude_distractors`. A memory serves one episode, so
+  "distractor" means "not this episode's target". The searcher is typed against the `MemoryView`
+  protocol (`rank`, `get`, `report_missing`, `report_distractor`, `corrections`) so plan 3 can
+  put a ROS 2 service proxy behind it.
+- The close-up input is `Verdict(sighting, score)`, about the candidate's own instance:
+  `SEEN` + score of the detection memory associated with it (>= `verify_threshold` is the target,
+  below is a distractor: flagged, not missed), `NOT_SEEN` (report_missing), `PENDING` (stay in
+  VERIFY; after `max_verify_steps` = 5 pending decisions it counts as not seen). None in VERIFY
+  counts as pending. A plain number raises `TypeError`, a non-finite score `ValueError`.
+- Unreachable goals: `step(..., goal_failed=True)`. A candidate counts a visit and is skipped
+  until memory sees it again; memory is not told (it is not evidence the object is gone). A
+  frontier is blacklisted within `frontier_tolerance` = 0.25 m for the rest of the search.
+  `max_candidate_visits` counts misses and failed approaches together and stays in the searcher.
+- The searcher must not be stepped before the first map exists: an empty memory with no
+  frontiers is FAILED, which is terminal.
+- `match_threshold`, `verify_threshold` and `assoc_sim` are placeholders for same-kind (image to
+  image) embeddings; plan 4 calibrates them, since text-to-image cosines are much lower.
+- Zero or non-finite embeddings raise `ValueError` in `add` and in the `rank` query.
