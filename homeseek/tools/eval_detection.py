@@ -143,6 +143,12 @@ def dataset_counts(records: list) -> dict:
             rows[r["bin"]][kind] += 1
             if kind == "counted" and r["target"]["occluded_frac"] >= OCCLUDED:
                 rows[r["bin"]]["occluded"] += 1
+        for b in BIN_LABELS:
+            views = [r["target"] for r in rs if r["kind"] == "positive" and r["bin"] == b]
+            rows[b]["median_box_width_px"] = (
+                statistics.median(t["box"][2] - t["box"][0] for t in views) if views else None)
+            rows[b]["median_visible_px"] = (
+                statistics.median(t["visible_px"] for t in views) if views else None)
         out[split] = {"homes": len({r["scene_id"] for r in rs}),
                       "positives": sum(r["kind"] == "positive" for r in rs),
                       "negatives": sum(r["kind"] == "negative" for r in rs),

@@ -296,3 +296,33 @@ Every problem met while building, with each attempted fix and its result.
 - Result: resolved by a swap: the home is excluded (`data/hssd/pilot_scenes.json`) and replaced
   by 102817200, the next test-split scene in sha1 order, which gives 20 episodes
   (`results/02_glasses/episodes_summary.json`).
+
+## 2026-12-28: detectors too slow on the laptop CPU
+
+- Problem: OWLv2 (960 x 960 input) and Grounding DINO (800 px short side) took 14.0 and 16.3 s
+  per image on the laptop's CPU (`results/02_glasses/detection/metrics.json`, `cpu_sample`);
+  the rendered set would have needed about 11 hours, over the plan's 4 hours per detector.
+- Tried: 8 threads instead of 4 for OWLv2 on a three-view check; it was slower than 4 (the
+  3500U has 4 cores), so 4 stayed.
+- Result: both detectors ran on a Kaggle T4 (plan 2 ruling 4, the stated fallback); the laptop
+  sample of 20 views per detector is compared with the T4 boxes in `metrics.json`.
+
+## 2026-12-28: two pilot homes already hold glasses
+
+- Problem: 104862660_172226844 and 108736737_177263406 place HSSD eyeglasses models as scene
+  objects (one and two instances). A negative view of them could show real glasses, and a
+  detection there would be counted as a false positive on the val homes, where the threshold is
+  chosen.
+- Tried: giving those instances their own semantic ids, drawing a negative pose again while it
+  shows any of their pixels, and listing them as look-alikes in positive views.
+- Result: handled in `homeseek.tools.render_detection_set`; how often a negative was drawn again
+  is in each negative record (`rejected_before`), not committed.
+
+## 2026-12-29: first Kaggle detection run found no input
+
+- Problem: the first T4 run of `kaggle/detection_run.py` stopped at once: it looked for
+  `detection_set.tar` under `/kaggle/input`, but the file was not there by that name (Kaggle
+  serves some uploaded archives unpacked).
+- Tried: the script now also accepts the unpacked folder (finds `records.jsonl` and links its
+  files into a writable folder).
+- Result: fixed; the second run went through for both detectors.

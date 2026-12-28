@@ -183,7 +183,9 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   perception problem (small, thin, often on raised surfaces). HSSD has 3 eyeglasses models and no
   backpacks; more pairs come from freely licensed models (licence checked per model) and recolours.
 - Robot: wheeled differential-drive base, RGB-D camera on a mast at 1.25 m, 79° HFOV, about 20°
-  down; no arm, no pan/tilt. Detection at 640x480 (glasses are about 22 px wide at 3 m), PPO depth
+  down; no arm, no pan/tilt. Detection at 640x480 (glasses are about 22 px wide at 3 m; measured
+  in Task 6: median box width 25 px at 2 to 3 m and 19 px at 3 to 4.5 m on the test homes,
+  `results/02_glasses/detection/metrics.json`), PPO depth
   at 256x256. Success: stop within 1.0 m of the target pair with it in view. See `docs/spec.md`.
 
 ## 2026-12-28: home splits and the 10 pilot homes (plan 2)
@@ -329,3 +331,79 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - The pilot set `data/episodes/pilot.jsonl`: 200 episodes, 120 train, 40 val, 40 test, half of
   each split with a move (`results/02_glasses/episodes_summary.json`). It was generated before
   the author checked the catalogue's attributes; re-run `python -m homeseek.tools.make_episodes` after the check (same seed, same command).
+
+## 2026-12-28: glasses detection-at-distance test, method (plan 2, Task 6)
+
+- Render set (`homeseek.tools.render_detection_set`, env `hab`, seed 6): for each pilot episode
+  the target and its look-alikes lie where the episode puts them first (a moved target is not
+  rendered at its second place). Per distance bin ([0.5, 1.0), [1.0, 2.0), [2.0, 3.0),
+  [3.0, 4.5), [4.5, 6.0) m, horizontal camera-to-target) up to 40 navigable points on the
+  largest island are drawn; the robot faces the target with a random yaw offset of up to 15
+  degrees. The first view with at least 40 target pixels not cut by the image border is kept,
+  else the drawn view with the most target pixels (it lands in the truncated or low-pixel row),
+  else the bin has no view for that episode. Negatives: random navigable poses and yaws in the
+  same homes, no glasses placed, one per two positives of the home.
+- Ground truth from the semantic image: target box (min / max of its pixels, x1 and y1 one past
+  the last pixel), visible pixels, `truncated` (box touching the border) and `occluded_frac`
+  (1 - visible / pixels of the same pair at the same pose in an empty world, `Home("NONE")`).
+  Look-alikes in view are listed with their boxes. Two pilot homes (104862660_172226844 train,
+  108736737_177263406 val) hold one and two of HSSD's own eyeglasses models as scene objects;
+  they get their own semantic ids, count as look-alikes in positives, and a negative pose that
+  shows any of their pixels is drawn again.
+- Detectors (`homeseek.perception.detectors`): OWLv2 `google/owlv2-base-patch16-ensemble` and
+  Grounding DINO `IDEA-Research/grounding-dino-tiny` through `transformers`, prompts "glasses",
+  "eyeglasses", "sunglasses" (Grounding DINO gets them as one text, "glasses. eyeglasses.
+  sunglasses."). Every box down to a floor score (OWLv2 0.02, Grounding DINO 0.05) is kept after
+  a class-agnostic non-maximum suppression at IoU 0.5, at most 50 per image: without it OWLv2
+  gives several near-identical boxes per object and each would count as a false positive.
+  OWLv2 pads the image to a square at the bottom and right, so its boxes are scaled by the long
+  side (640).
+- Scoring (`homeseek.detection_eval`): a detection finds the target if its IoU with the target
+  box is at least 0.25 (best IoU, any prompt). Recall per bin counts views with at least 40
+  visible pixels and not truncated, with Wilson 95 % intervals; truncated and low-pixel views
+  are their own rows; counted views with `occluded_frac` of 0.5 or more are repeated in an
+  occluded row. A box on a look-alike while the target is missed counts as "found a pair" and is
+  reported apart (telling pairs apart is plan 5's verify step). False positives: boxes over the
+  threshold on negative images, per image. Threshold per detector: the lowest score with at most
+  0.10 false positives per negative image on the val homes; every reported number is on the
+  test homes, with train as a second row.
+- Laptop env `perc` (micromamba, conda-forge): python 3.11.18, pytorch 2.15.0 (CPU, MKL),
+  torchvision 0.29.2, transformers 5.27.1, pillow 13.0.0, numpy 2.4.6, huggingface_hub 2.8.0,
+  tokenizers 0.23.3, safetensors 0.8.0. Model weights in `/mnt/work/hf`.
+- Where it ran: on the laptop's CPU (Ryzen 5 3500U, 4 threads) a 20-view sample took 14.0 s per
+  image for OWLv2 and 16.1 s for Grounding DINO
+  (`results/02_glasses/detection/metrics.json`, `cpu_sample`), so the 1376 views would need
+  about 11.5 hours, over the plan's limit (4 hours per detector, 6 in all). Both detectors therefore ran on a Kaggle T4
+  (`kaggle/detection_run.py`, private notebook and private dataset of the renders, the same
+  transformers version); the laptop sample is kept to compare.
+
+## 2026-12-29: glasses detection-at-distance test, result: GO, with a thin margin (plan 2, Task 6)
+
+All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
+`recall_by_distance.csv`, setup in `RUN.md`).
+
+- Set: 916 positive views (train 547, val 179, test 190) and 460 negatives (275, 90, 95) in the
+  10 pilot homes. Counted positives (at least 40 px, not truncated) on the test homes per bin
+  from near to far: 40, 39, 37, 30, 2; most views from 4.5 to 6 m show the pair with fewer than
+  40 px (test: 32 of 34), so that bin is mostly a low-pixel row.
+- Thresholds chosen on the val homes: OWLv2 0.0472, Grounding DINO 0.4622 (on the views looked
+  at, Grounding DINO's high scores include boxes over large parts of the image).
+- OWLv2 on the test homes: recall 38/40 (0.95), 32/39 (0.82, Wilson 95 % 0.67 to 0.91), 26/37
+  (0.70, 0.54 to 0.83), 21/30 (0.70) and 1/2 from near to far, at 0.063 false positives per
+  negative image (6 boxes on 95 images). Grounding DINO: 12/40, 4/39, 2/37, 0/30, 0/2 at 0.074.
+- Verdict by the plan's rule (best detector, test homes, recall at least 0.80 at 1 to 2 m and
+  0.50 at 2 to 3 m, at most 0.10 false positives per negative image): **GO** with OWLv2. The
+  margin is one view: 31 of 39 would be 0.795. On the train homes, the second row, OWLv2 gets
+  87/116 (0.75, 0.66 to 0.82) at 1 to 2 m and 76/113 (0.67) at 2 to 3 m, at 0.109 false
+  positives per negative image, which would miss the rule. Plan 5 should expect about 0.75 to
+  0.80 single-frame recall at 1 to 2 m and plan for several looks per place.
+- Weak spots (OWLv2, counted views of all splits pooled, at the val threshold): silver frames
+  56/96 (0.58) against black 328/408 (0.80); clear lenses 172/240 (0.72) against tinted 370/466
+  (0.79); round shapes 185/275 (0.67). Every placed pair is full-rim, so thin half-rim or
+  rimless frames are not tested. A look-alike found while the target was missed is rare
+  (train 0 to 5 views per bin, test 0), but only 13 test views had a look-alike in view.
+- The catalogue's attributes are still unchecked by the author (`checked: false`), so the
+  attribute breakdown may move after that check.
+- Laptop CPU and T4 agree on the 20-view sample of each detector: every view has the same
+  number of boxes over the threshold, with scores within 0.01. The T4 ran torch 2.11.0 (Kaggle's), the laptop 2.15.0; both
+  transformers 5.27.1.
