@@ -2,8 +2,9 @@
 
   python -m homeseek.feasibility.model_probe --model navdp|xnavdp --navdp-repo DIR --ckpt FILE
 
-The model code comes from a NavDP clone made at run time (the NavDP code is CC BY-NC-SA and is
-not copied into this repository). Inputs are dummy RGB-D tensors of the size the released agents
+The model code comes from a NavDP clone made at run time. The trainable encoder forward used by
+the training step is adapted from NavDP and lives in `homeseek/third_party/navdp_derived/`
+(CC BY-NC-SA 4.0, see its NOTICE); the rest of this file is MIT. Inputs are dummy RGB-D tensors of the size the released agents
 feed: 8 past RGB frames of 224x224, one 224x224 depth image and a point goal.
 """
 
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from homeseek.feasibility import emit
+from homeseek.third_party.navdp_derived.rgbd_forward import rgbd_tokens_trainable
 
 IMAGE, MEMORY, PREDICT, HEADS, TOKEN = 224, 8, 24, 8, 384
 GB = 1e9
@@ -143,20 +145,8 @@ def navdp_train_step(net, batch: int) -> dict[str, Any]:
     _cuda("reset_peak_memory_stats")
     t0 = time.perf_counter()
 
-    img = torch.as_tensor(images, device=dev).permute(0, 1, 4, 2, 3)
-    b, t = img.shape[:2]
-    img = img.reshape(-1, 3, IMAGE, IMAGE)
-    mean = enc.preprocess_mean.reshape(1, 3, 1, 1).to(dev)
-    std = enc.preprocess_std.reshape(1, 3, 1, 1).to(dev)
-    with torch.no_grad():
-        image_token = enc.rgb_model.get_intermediate_layers((img - mean) / std)[0]
-        image_token = image_token.reshape(b, t * 256, -1)
-    dep = torch.as_tensor(depths, device=dev).permute(0, 3, 1, 2).repeat(1, 3, 1, 1)
-    depth_token = enc.depth_model.get_intermediate_layers(dep)[0]
-    tokens = torch.cat((image_token, depth_token), dim=1)
-    tokens = tokens + enc.former_pe(tokens)
-    query = enc.former_query(torch.zeros((b, MEMORY * 16, 384), device=dev))
-    rgbd = enc.project_layer(enc.former_net(query, tokens))
+    rgbd = rgbd_tokens_trainable(enc, images, depths)
+    b = batch
 
     goal = net.point_encoder(torch.as_tensor(goals, device=dev)).unsqueeze(1)
     actions = torch.randn((b, PREDICT, 3), device=dev) * 0.1

@@ -154,3 +154,24 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   distance uses numpy's linear interpolation; Wilson intervals use z = 1.96 (95 %). Extra path
   after the move is averaged over moved episodes that have it; people metrics over episodes
   with people.
+
+## 2026-12-28: NavDP-derived code and the repository licence (final review)
+
+- The training step in `homeseek/feasibility/model_probe.py` was compared with NavDP at commit
+  bff5eb8857f50e082243fb455d312409daabc3aa (cloned outside the repository). Its RGB-D encoder
+  part was a close transcription of `NavDP_RGBD_Backbone.forward`
+  (`baselines/navdp/policy_backbone.py`, the 5-D image / 4-D depth branch): the same operations
+  in the same order, renamed, with `no_grad` narrowed to the RGB model so the depth encoder and
+  memory transformer train. The rest of the probe only calls NavDP's classes and methods
+  (constructors, `predict_pointgoal_action`, `predict_noise`, `predict_critic`,
+  `noise_scheduler.add_noise`); the loss is a generic DDPM noise loss plus a critic regression of
+  the probe's own, since NavDP's repository has no training code.
+- The project is non-commercial, so reproducing NavDP code is acceptable under its licence. The
+  derived function moved to `homeseek/third_party/navdp_derived/rgbd_forward.py`
+  (`rgbd_tokens_trainable`), with the CC BY-NC-SA 4.0 legal text (`LICENSE`) and a `NOTICE`
+  naming the source, commit, licence and the changes. `model_probe.py` imports it from there.
+  This replaces the earlier rule "never commit NavDP code" for this folder only: NavDP code must
+  never be mixed into MIT files.
+- The repository is MIT except that folder. `pyproject.toml` states
+  `license = "MIT AND CC-BY-NC-SA-4.0"` with both licence files in `license-files`; this needs
+  setuptools >= 77.

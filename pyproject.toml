@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]  # SPDX license expression and license-files
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,13 @@ version = "0.1.0"
 description = "Simulation study: finding one described object in unmapped homes with a self-correcting semantic memory"
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
+# MIT, except homeseek/third_party/navdp_derived/ (adapted from NavDP, CC BY-NC-SA 4.0)
+license = "MIT AND CC-BY-NC-SA-4.0"
+license-files = [
+    "LICENSE",
+    "homeseek/third_party/navdp_derived/LICENSE",
+    "homeseek/third_party/navdp_derived/NOTICE",
+]
 dependencies = ["numpy>=1.24"]
 
 [project.optional-dependencies]

@@ -1,0 +1,21 @@
+This folder is NOT under the MIT licence of the rest of the repository.
+
+Its code is adapted from NavDP by InternRobotics:
+  https://github.com/InternRobotics/NavDP
+  commit bff5eb8857f50e082243fb455d312409daabc3aa
+  file baselines/navdp/policy_backbone.py, NavDP_RGBD_Backbone.forward
+
+NavDP's code is licensed under the Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International licence (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+The full licence text is in LICENSE next to this file. This adaptation is shared under the same
+licence. It is used for non-commercial research only. NavDP's authors do not endorse this
+project.
+
+Changes made (2026-12-27 / 2026-12-28):
+- Only the branch for 5-D image input (batch, memory frames, H, W, 3) and 4-D depth input
+  (batch, H, W, 1) is kept, as one function that takes the NavDP_Policy's rgbd_encoder.
+- NavDP runs the whole encoder under torch.no_grad(). Here only the RGB (DINOv2) part runs
+  without gradients; the depth encoder, the memory transformer and the projection keep their
+  gradients, so a training step can update them.
+- Variable names, layout and comments are changed; the image size and memory size come from the
+  encoder object.
