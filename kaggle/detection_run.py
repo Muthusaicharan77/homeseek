@@ -1,7 +1,7 @@
 """Kaggle T4 script of the detection-at-distance test (plan 2, Task 6).
 
 Input: a private dataset holding ``detection_set.tar`` (records.jsonl, render_summary.json and
-images/ from ``homeseek.tools.render_detection_set``). Installs homeseek at COMMIT and the
+images/ from ``homeseek.tools.render_detection_set``), as uploaded or as Kaggle unpacked it. Installs homeseek at COMMIT and the
 pinned transformers, runs both detectors one after the other on the GPU and leaves
 ``detections_<name>.jsonl`` and ``.meta.json`` in /kaggle/working for
 ``python -m homeseek.tools.eval_detection score``.
@@ -28,10 +28,15 @@ def sh(*args: str) -> None:
 
 sh(sys.executable, "-m", "pip", "install", "-q", f"transformers=={TRANSFORMERS}")
 sh(sys.executable, "-m", "pip", "install", "-q", "--no-deps", f"git+{REPO}@{COMMIT}")
-tar = glob.glob("/kaggle/input/**/detection_set.tar", recursive=True)[0]
 DATA.mkdir(parents=True, exist_ok=True)
-with tarfile.open(tar) as t:
-    t.extractall(DATA)
+tars = glob.glob("/kaggle/input/**/detection_set.tar", recursive=True)
+if tars:
+    with tarfile.open(tars[0]) as t:
+        t.extractall(DATA)
+else:  # Kaggle unpacked the archive: link its files (the input folder is read-only)
+    src = Path(glob.glob("/kaggle/input/**/records.jsonl", recursive=True)[0]).parent
+    for name in ("records.jsonl", "render_summary.json", "images"):
+        (DATA / name).symlink_to(src / name)
 for name in ("owlv2", "grounding_dino"):
     sh(sys.executable, "-m", "homeseek.tools.eval_detection", "run", "--detector", name,
        "--data", str(DATA), "--device", "cuda")
