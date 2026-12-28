@@ -1,5 +1,8 @@
-# data and outputs
-data/
+# data and outputs: under data/ only our own small index files are tracked, never dataset files
+/data/*
+!/data/hssd/
+/data/hssd/*
+!/data/hssd/pilot_scenes.json
 outputs/
 *.hdf5
 *.h5

@@ -185,3 +185,14 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - Robot: wheeled differential-drive base, RGB-D camera on a mast at 1.25 m, 79° HFOV, about 20°
   down; no arm, no pan/tilt. Detection at 640x480 (glasses are about 22 px wide at 3 m), PPO depth
   at 256x256. Success: stop within 1.0 m of the target pair with it in view. See `docs/spec.md`.
+
+## 2026-12-28: home splits and the 10 pilot homes (plan 2)
+
+- Home splits come from the scene id alone (`homeseek.hssd.scene_split`): sha1 mod 10 of 0 or 1 is
+  test, 2 is val, the rest train. Over the 168 scenes at HSSD commit 4369cb9 that is 118 train,
+  13 val and 37 test.
+- Pilot homes: the first 6 train, 2 val and 2 test scenes in sha1 order, listed in
+  `data/hssd/pilot_scenes.json`.
+- Downloaded on the laptop to `/mnt/work/data/hssd`: the 10 homes are 5038 files, 852.5 MB, plus
+  `semantics/objects.csv` (17503 models, 4.4 MB). All 10 load in habitat-sim 0.3.3 with every
+  object instance of their scene files (158 to 386 per home, no articulated objects).

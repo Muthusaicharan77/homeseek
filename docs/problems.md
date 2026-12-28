@@ -135,3 +135,32 @@ Every problem met while building, with each attempted fix and its result.
   2); gradients reach the depth encoder and not the RGB model; the probe's training step ran
   (113.67 M trainable parameters, as on the T4).
 - Result: fixed.
+
+## 2026-12-28: snapshot_download too slow for a list of HSSD files (plan 2, task 1)
+
+- Problem: `download_scenes` first passed every wanted file (thousands) to
+  `snapshot_download(allow_patterns=...)`. After 8 minutes on the laptop it had fetched only the 10
+  scene files and was busy on the CPU: the Hub library fnmatches every repo file against every
+  pattern.
+- Tried: fetch each wanted file with `hf_hub_download` in 8 threads.
+- Result: fixed; the files arrive from the start. The feasibility probe still uses
+  `snapshot_download`, which is fine for its one small scene.
+
+## 2026-12-28: Hugging Face 429 on the anonymous HSSD download
+
+- Problem: without a token the Hub rate limited the laptop (429, per 5 minutes), first on the
+  per-file `xet-read-token` API call, then on listing the repo tree.
+- Tried: `HF_HUB_DISABLE_XET=1` (no token call per file), and `homeseek.hssd` waits 300 s and
+  retries (up to 12 tries) on a 429 for both the listing and each file. A first version missed
+  the per-file 429, which `hf_hub_download` wraps in `LocalEntryNotFoundError`; the run stopped
+  with 675 MB done. The retry now looks through the exception's causes. Files already present at the
+  pinned commit cost no request, so a rerun resumes.
+- Result: fixed. Use `HF_HUB_DISABLE_XET=1` for HSSD downloads without a token.
+
+## 2026-12-28: `data/` in .gitignore would have hidden the pilot scene list
+
+- Problem: `.gitignore` ignored every `data/` folder, so `data/hssd/pilot_scenes.json` could not be
+  committed.
+- Tried: ignore `/data/*` and re-include only `data/hssd/pilot_scenes.json`. Later small index
+  files (glasses catalogue, episodes) need their own exception.
+- Result: fixed; `data/hssd/objects.csv` and other files under `data/` stay ignored.

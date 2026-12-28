@@ -17,32 +17,12 @@ from pathlib import Path
 from typing import Any
 
 from homeseek.feasibility import emit, hf_token, python_version
+from homeseek.hssd import DATASET_CONFIG, HSSD_REPO, HSSD_REVISION, scene_files
 
-REPO = "hssd/hssd-hab"
-# Dataset commit the scene sizes were computed on (2026-12-27).
-REVISION = "4369cb9876214c7fbebcf552eb532380e4d287e4"
 # Smallest scene of the 168 in scenes/ by download size (stage + its objects): about 15 MB,
 # 61 object instances of 38 models, no articulated objects. See docs/decisions.md.
 SCENE = "107734119_175999932"
-DATASET_CONFIG = "hssd-hab.scene_dataset_config.json"
 NVIDIA_EGL = Path("/usr/local/nvidia/lib64/libEGL_nvidia.so.0")  # Kaggle
-
-
-def scene_files(all_files: list[str], scene: dict[str, Any], scene_id: str) -> list[str]:
-    """Files needed to load one scene: configs, scene json, stage and every object model."""
-    stage = scene["stage_instance"]["template_name"]  # "stages/<id>"
-    names = {o["template_name"] for o in scene.get("object_instances", [])}
-    want = [DATASET_CONFIG, "semantics/hssd-hab_semantic_lexicon.json",
-            f"scenes/{scene_id}.scene_instance.json"]
-    want += [f for f in all_files if f.startswith(stage + ".")]
-    for f in all_files:
-        if not f.startswith("objects/"):
-            continue
-        base = f.rsplit("/", 1)[-1]
-        parts = f.split("/")
-        if base.split(".")[0] in names or any(p in names for p in parts[1:-1]):
-            want.append(f)
-    return sorted(set(want))
 
 
 def download(out: Path, scene_id: str = SCENE) -> dict[str, Any]:
@@ -50,15 +30,16 @@ def download(out: Path, scene_id: str = SCENE) -> dict[str, Any]:
 
     token = hf_token()
     t0 = time.time()
-    path = hf_hub_download(REPO, f"scenes/{scene_id}.scene_instance.json",
-                           repo_type="dataset", revision=REVISION, token=token)
+    path = hf_hub_download(HSSD_REPO, f"scenes/{scene_id}.scene_instance.json",
+                           repo_type="dataset", revision=HSSD_REVISION, token=token)
     scene = json.loads(Path(path).read_text())
-    files = HfApi().list_repo_files(REPO, repo_type="dataset", revision=REVISION, token=token)
+    files = HfApi().list_repo_files(HSSD_REPO, repo_type="dataset", revision=HSSD_REVISION,
+                                    token=token)
     want = scene_files(files, scene, scene_id)
-    snapshot_download(REPO, repo_type="dataset", revision=REVISION, local_dir=str(out),
+    snapshot_download(HSSD_REPO, repo_type="dataset", revision=HSSD_REVISION, local_dir=str(out),
                       allow_patterns=want, token=token, max_workers=8)
     size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-    info = {"hssd_scene": scene_id, "hssd_revision": REVISION, "hssd_files": len(want),
+    info = {"hssd_scene": scene_id, "hssd_revision": HSSD_REVISION, "hssd_files": len(want),
             "hssd_download_mb": round(size / 1e6, 1),
             "hssd_object_instances": len(scene.get("object_instances", [])),
             "hssd_download_s": round(time.time() - t0, 1)}
