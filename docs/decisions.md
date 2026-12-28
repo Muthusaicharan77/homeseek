@@ -138,3 +138,19 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - `match_threshold`, `verify_threshold` and `assoc_sim` are placeholders for same-kind (image to
   image) embeddings; plan 4 calibrates them, since text-to-image cosines are much lower.
 - Zero or non-finite embeddings raise `ValueError` in `add` and in the `rank` query.
+
+## 2026-12-28: episode result format and metric conventions (final review)
+
+- `EpisodeResult` carries every field the spec reports, so the record format is fixed before
+  plan 2 writes numbers: success, wrong instance, shortest and taken path, collisions, moved,
+  recovered, minimum person distance, episode time (`time_s`, simulated seconds), extra path
+  length after the move, collisions with people and time inside personal space (< 0.5 m). Fields
+  that do not apply (no move, no people) are None.
+- Results are stored as JSONL (`save_results` / `load_results`) with the same strictness as
+  episodes: every field present with its type, no unknown fields, no non-finite numbers.
+- `summarize` makes one table row for one planner and raises `ValueError` on mixed planners.
+- Conventions: SPL = 1.0 for a success whose shortest path is 0 (start at the goal); a moved
+  episode with `recovered` None counts as not recovered; the 5th percentile of the minimum person
+  distance uses numpy's linear interpolation; Wilson intervals use z = 1.96 (95 %). Extra path
+  after the move is averaged over moved episodes that have it; people metrics over episodes
+  with people.

@@ -16,6 +16,9 @@ def _result(**changes):
         "recovered": None,
         "min_person_dist": None,
         "time_s": 10.0,
+        "extra_path_after_move": None,
+        "person_collisions": None,
+        "personal_space_s": None,
     }
     fields.update(changes)
     return EpisodeResult(**fields)
@@ -83,3 +86,88 @@ def test_summarize_person_distance_skips_missing():
 def test_summarize_empty_raises():
     with pytest.raises(ValueError, match="no episodes"):
         summarize([])
+
+
+def test_summarize_extra_path_and_people_fields():
+    out = summarize([
+        _result(moved=True, recovered=True, extra_path_after_move=2.0),
+        _result(moved=True, recovered=False, extra_path_after_move=4.0),
+        _result(person_collisions=1, personal_space_s=3.0),
+        _result(person_collisions=0, personal_space_s=1.0),
+    ])
+    assert out["extra_path_after_move"] == pytest.approx(3.0)
+    assert out["person_collisions_per_ep"] == pytest.approx(0.5)
+    assert out["personal_space_s"] == pytest.approx(2.0)
+
+
+def test_summarize_optional_fields_absent_are_none():
+    out = summarize([_result()])
+    assert out["extra_path_after_move"] is None
+    assert out["person_collisions_per_ep"] is None
+    assert out["personal_space_s"] is None
+
+
+def test_summarize_rejects_mixed_planners():
+    with pytest.raises(ValueError, match="planner"):
+        summarize([_result(planner="nav2"), _result(planner="ppo")])
+
+
+def test_results_jsonl_round_trip(tmp_path):
+    from homeseek.metrics import load_results, save_results
+
+    results = [
+        _result(),
+        _result(episode_id="e1", success=True, moved=True, recovered=True,
+                extra_path_after_move=1.5, person_collisions=2, personal_space_s=0.5,
+                min_person_dist=0.3),
+    ]
+    save_results(tmp_path / "r.jsonl", results)
+    assert load_results(tmp_path / "r.jsonl") == results
+
+
+def _record_line(**changes):
+    import dataclasses
+    import json
+
+    record = dataclasses.asdict(_result())
+    record.update(changes)
+    for key in [k for k, v in changes.items() if v is _DROP]:
+        del record[key]
+    return json.dumps(record)
+
+
+_DROP = object()
+
+
+@pytest.mark.parametrize(
+    "changes, message",
+    [
+        ({"success": 1}, "success"),
+        ({"collisions": 1.5}, "collisions"),
+        ({"collisions": True}, "collisions"),
+        ({"time_s": "10"}, "time_s"),
+        ({"recovered": "yes"}, "recovered"),
+        ({"person_collisions": 0.5}, "person_collisions"),
+        ({"extra": 1}, "unknown field 'extra'"),
+        ({"planner": _DROP}, "missing field 'planner'"),
+    ],
+)
+def test_load_results_is_strict(tmp_path, changes, message):
+    from homeseek.metrics import ResultFormatError, load_results
+
+    path = tmp_path / "r.jsonl"
+    path.write_text(_record_line() + "\n\n" + _record_line(**changes) + "\n")
+    with pytest.raises(ResultFormatError, match=rf"line 3.*{message}"):
+        load_results(path)
+
+
+def test_load_results_rejects_non_finite_and_bad_json(tmp_path):
+    from homeseek.metrics import ResultFormatError, load_results
+
+    path = tmp_path / "r.jsonl"
+    path.write_text(_record_line().replace('"path_length": 5.0', '"path_length": NaN') + "\n")
+    with pytest.raises(ResultFormatError, match="path_length"):
+        load_results(path)
+    path.write_text("{not json\n")
+    with pytest.raises(ResultFormatError, match="line 1"):
+        load_results(path)
