@@ -13,7 +13,7 @@
 **Plans after this one** (each written only after this plan's feasibility results are in, because they decide the bridge design, the camera and the GPU budget):
 2. Habitat environment, HSSD episode generation (targets, distractors, moves), PPO training and the point-goal planner benchmark (experiment 1).
 3. ROS 2 stack: bridge, SLAM, semantic-mapper node, search node, Nav2, safety stop.
-4. Perception: SAM 3 or the fallback detector, image embeddings, generated appearance descriptions plus his sample check.
+4. Perception: SAM 3 or the fallback detector, image embeddings, generated appearance descriptions plus the author's sample check.
 5. NavDP / X-NavDP as local planners.
 6. People (Habitat 3.0 humanoids or the fallback).
 7. Full evaluation, report, README, demo GIF, v1.0.
@@ -27,7 +27,7 @@
 - README claim wording: "simulation project; not deployed on a physical robot".
 - `homeseek/` core modules import only the standard library and numpy. Code must run on Python 3.9 (`from __future__ import annotations`; no `match`, no runtime `X | Y` types).
 - HSSD scenes, model weights (NavDP, X-NavDP, SAM 3) and any dataset are never committed. HSSD is CC BY-NC 4.0, NavDP code CC BY-NC-SA 4.0 (kept in its own folder if ever copied), X-NavDP code MIT.
-- Secrets: the Hugging Face token is a Kaggle secret named `HF_TOKEN`, added by him. Code never prints it.
+- Secrets: the Hugging Face token is a Kaggle secret named `HF_TOKEN`, added by the author. Code never prints it.
 - Every number in the README must come from a file in `results/`.
 - Keep `docs/decisions.md` and `docs/problems.md` current (every problem, every attempted fix, every settled open item) in the same commit as the change.
 - Kaggle: T4, ≤ 11 h per run, notebooks private and named `homeseek-<nn>-<name>`. GPU time is shared with viewshift-policy: no run in this plan needs more than 3 GPU-hours.
@@ -94,7 +94,7 @@ Then `gh run watch` until CI is green on both Python versions.
 
 ---
 
-### Task 2: Feasibility run on Kaggle (who: him for the secret and the HSSD terms)
+### Task 2: Feasibility run on Kaggle (who: the author for the secret and the HSSD terms)
 
 Measures what the later plans depend on. It writes no product code and is judged by its report.
 
@@ -119,7 +119,7 @@ Measures what the later plans depend on. It writes no product code and is judged
     - `train_step_mem_gb` (`navdp` only, one optimiser step at batch 8)
     - `ckpt_source`
 
-- [ ] **Step 1 (who: him):** Accept the HSSD terms at `huggingface.co/datasets/hssd/hssd-hab`. Create a read token and add it to Kaggle as the secret `HF_TOKEN`. The executor waits for his "done".
+- [ ] **Step 1 (who: the author):** Accept the HSSD terms at `huggingface.co/datasets/hssd/hssd-hab`. Create a read token and add it to Kaggle as the secret `HF_TOKEN`. The executor waits for the author's "done".
 - [ ] **Step 2: Look up current install commands before pinning**
   - Read the habitat-sim and habitat-lab install docs and RoboStack's Jazzy docs, plus `InternRobotics/X-NavDP` on Hugging Face for its file list. Record versions, Python versions and checkpoint file names in `docs/decisions.md`.
   - If the NavDP pretrained checkpoint is in the X-NavDP repo, `ckpt_source` is that repo. If not, it is `"form-pending"` and only X-NavDP is probed.
@@ -136,14 +136,14 @@ Measures what the later plans depend on. It writes no product code and is judged
 - [ ] **Step 5: Push and start the run**
 
 Run: `git push && KAGGLE_USER=<user> python scripts/kaggle_run.py --slug homeseek-00-feasibility --cmd scripts/00_feasibility.sh`
-Expected: the notebook finishes. On failure, fix the problem, log it in `docs/problems.md`, and re-run, at most 3 times. After 3 failures, stop and report to him.
+Expected: the notebook finishes. On failure, fix the problem, log it in `docs/problems.md`, and re-run, at most 3 times. After 3 failures, stop and report to the author.
 - [ ] **Step 6: Download outputs into `results/00_feasibility/`.** Write `RUN.md` with the Kaggle version URL, commit hash and a table of the metrics.
-- [ ] **Step 7: Report to him and record decisions**
+- [ ] **Step 7: Report to the author and record decisions**
   - Write the go / no-go lines into `docs/decisions.md`:
     - Habitat-sim: go if `rgbd_fps_256x256` ≥ 200.
     - Bridge: go if `bridge_depth_hz` ≥ 10.
     - Stage B: candidate if `train_step_mem_gb` ≤ 14.
-  - Any "no-go" is reported to him before plan 2 is written.
+  - Any "no-go" is reported to the author before plan 2 is written.
 - [ ] **Step 8: Commit**: `git add -A && git commit -m "Feasibility run: Habitat + HSSD, ROS 2 bridge, NavDP / X-NavDP on T4" && git push`
 
 ---
@@ -453,4 +453,4 @@ def test_summarize_empty_raises():
 
 - CI green on `main` for Python 3.9 and 3.12.
 - `results/00_feasibility/` holds `RUN.md` and `metrics.json`, and `docs/decisions.md` holds the go / no-go lines.
-- He has seen the feasibility report. Plan 2 is written from it.
+- The author has seen the feasibility report. Plan 2 is written from it.

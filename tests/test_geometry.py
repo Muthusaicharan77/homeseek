@@ -147,3 +147,18 @@ def test_zero_quaternion_raises():
 
     with pytest.raises(ValueError):
         habitat_quat_to_yaw([0.0, 0.0, 0.0, 0.0])
+
+
+def test_backproject_accepts_a_trailing_channel_of_one():
+    K = Intrinsics.from_hfov(90, 5, 5)
+    d = np.full((5, 5), 2.0, np.float32)
+    pts2, idx2 = backproject(d, K, max_range=5.0)
+    pts3, idx3 = backproject(d[..., None], K, max_range=5.0)
+    np.testing.assert_array_equal(pts2, pts3)
+    np.testing.assert_array_equal(idx2, idx3)
+
+
+@pytest.mark.parametrize("shape", [(5,), (5, 5, 3), (1, 5, 5), (2, 5, 5, 1)])
+def test_backproject_rejects_other_shapes(shape):
+    with pytest.raises(ValueError, match=r"shape \(" + ", ".join(map(str, shape))):
+        backproject(np.ones(shape, np.float32), Intrinsics.from_hfov(90, 5, 5), max_range=5.0)

@@ -16,6 +16,10 @@ from homeseek.geometry import Intrinsics
 
 @dataclass(frozen=True, eq=False)
 class Observation:
+    """One sensor frame. depth: (H, W) float32, metres along the camera's optical axis (camera
+    frame: x right, y down, z forward). rgb: (H, W, 3) uint8, same size and camera, or None.
+    K: intrinsics of both images. robot: pose in the world frame (REP-103, z up). t: seconds."""
+
     rgb: np.ndarray | None
     depth: np.ndarray
     K: Intrinsics

@@ -12,11 +12,15 @@ outputs/
 *.pth
 *.ckpt
 *.onnx
+# results/**/small/ may hold small artefacts of our own (plots, short logs, small own
+# checkpoints); never third-party weights
 !results/**/small/*
 # secrets
 .env
 kaggle.json
-*token*
+.hf_token
+*token*.txt
+*.token
 # python
 .venv/
 __pycache__/

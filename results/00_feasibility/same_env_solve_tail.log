@@ -1,0 +1,24 @@
+# Tail of logs/same_env_solve.log from Kaggle run 3 (notebook homeseek-00-feasibility, version 3,
+# commit 784ad6a): the last 22 lines of the dry-run solve. Full log in the Kaggle output.
+error    libmamba Could not solve for environment specs
+    The following packages are incompatible
+    ├─ habitat-sim =0.3.3 *headless_linux* is installable and it requires
+    │  └─ python_abi =3.9 *_cp39, which can be installed;
+    └─ ros-jazzy-rclpy =* * is not installable because there are no viable options
+       ├─ ros-jazzy-rclpy 7.1.12 would require
+       │  └─ ros2-rclpy ==7.1.12 * but there are no viable options
+       │     ├─ ros2-rclpy 7.1.12 would require
+       │     │  ├─ python_abi =3.12 *_cp312, which conflicts with any installable versions previously reported;
+       │     │  └─ ros2-distro-mutex =0.19 jazzy_*, which can be installed;
+       │     └─ ros2-rclpy [7.1.12|7.1.13] would require
+       │        └─ python_abi =3.14 *_cp314, which conflicts with any installable versions previously reported;
+       ├─ ros-jazzy-rclpy [7.1.1|7.1.11|...|7.1.9] would require
+       │  └─ python_abi =3.12 *_cp312, which conflicts with any installable versions previously reported;
+       ├─ ros-jazzy-rclpy 7.1.12 would require
+       │  ├─ ros2-distro-mutex =0.20 jazzy_*, which conflicts with any installable versions previously reported;
+       │  └─ ros2-rclpy ==7.1.12 *, which cannot be installed (as previously explained);
+       ├─ ros-jazzy-rclpy 7.1.13 would require
+       │  └─ ros2-rclpy ==7.1.13 *, which cannot be installed (as previously explained);
+       └─ ros-jazzy-rclpy 7.1.3 would require
+          └─ python_abi =3.11 *_cp311, which conflicts with any installable versions previously reported.
+critical libmamba Could not solve for environment specs

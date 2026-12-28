@@ -52,8 +52,9 @@ Every problem met while building, with each attempted fix and its result.
 - Also seen: Kaggle's image now runs Python 3.13 (papermill path `/usr/local/lib/python3.13`).
 - Tried: nothing that moves the token elsewhere. The check now also prints the exception type
   (never the token), so a different failure is not mistaken for a missing secret.
-- Needs him: open the notebook on kaggle.com, Add-ons, Secrets, tick `HF_TOKEN`, save. Then re-run.
-- Result: open.
+- Planned next step at the time: attach the `HF_TOKEN` secret on kaggle.com and re-run.
+- Result: closed. No token was needed: `hssd/hssd-hab` is not gated (next entry), and run 3
+  passed without one.
 
 ## 2026-12-27: the HF_TOKEN check was the problem, not the secret
 
@@ -66,8 +67,9 @@ Every problem met while building, with each attempted fix and its result.
 
 - `gpu_device_id = 0` makes habitat-sim's EGL context look for a CUDA device, which the laptop's
   Radeon Vega 8 is not ("unable to find CUDA device 0 among 2 EGL devices").
-- Fix: `gpu_device_id = -1` when the NVIDIA EGL library is absent. Then Mesa's radeonsi renders it:
-  184 RGB-D fps at 256x256, 94.5 at 640x480, scene load 1.4 s, 61 of 61 objects.
+- Fix: `gpu_device_id = -1` when the NVIDIA EGL library is absent. Then Mesa's radeonsi renders it,
+  61 of 61 objects loaded. The laptop's recorded figures are in `results/00_feasibility/laptop.json`
+  (`rgbd_fps_256x256` 182.4, `rgbd_fps_640x480` 90.4, `hssd_scene_load_s` 0.61).
 
 ## 2026-12-28: feasibility run 3 (last attempt) passed
 
@@ -88,7 +90,8 @@ Every problem met while building, with each attempted fix and its result.
   environment cannot hold both.
 - Tried: Kaggle run 3 did a dry-run solve, `micromamba create --dry-run -c conda-forge -c
   aihabitat -c robostack-jazzy habitat-sim=0.3.3=*headless_linux* ros-jazzy-rclpy
-  ros-jazzy-sensor-msgs pyzmq`, kept in the run's `logs/same_env_solve.log`. It failed on
+  ros-jazzy-sensor-msgs pyzmq`, kept in the run's `logs/same_env_solve.log` (its tail is in
+  `results/00_feasibility/same_env_solve_tail.log`). It failed on
   `python_abi`: habitat-sim needs `python_abi 3.9`, and every rclpy build "conflicts with any
   installable versions" (`python_abi 3.11 / 3.12 / 3.14`).
 - Result: the run fell back to two environments joined by ZeroMQ (`bridge = "two_env_zmq"`):
@@ -119,3 +122,16 @@ Every problem met while building, with each attempted fix and its result.
   another instance is not a verdict on the candidate. Non-finite scores raise `ValueError`.
 - Result: fixed; covered by
   `test_moved_target_with_distractor_at_old_place_blames_the_target_not_the_distractor`.
+
+## 2026-12-28: NavDP code transcribed into an MIT file (final review)
+
+- Problem: the training step in `homeseek/feasibility/model_probe.py` re-implemented NavDP's RGB-D
+  encoder forward. Compared with NavDP commit bff5eb8 (`baselines/navdp/policy_backbone.py`,
+  `NavDP_RGBD_Backbone.forward`), it was a close transcription, inside a file under MIT.
+- Tried: since the project is non-commercial, the function stays but moved to
+  `homeseek/third_party/navdp_derived/` with the CC BY-NC-SA 4.0 text and a NOTICE of the source and
+  changes; the probe imports it (decision of the same date). Checked on CPU on the laptop (torch
+  2.16): in eval mode it gives the same tokens as NavDP's own `forward` (max difference 0.0, batch
+  2); gradients reach the depth encoder and not the RGB model; the probe's training step ran
+  (113.67 M trainable parameters, as on the T4).
+- Result: fixed.

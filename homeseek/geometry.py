@@ -42,10 +42,16 @@ def backproject(
 ) -> tuple[np.ndarray, np.ndarray]:
     """Turn an (H, W) depth image (distance along z) into points in the camera frame.
 
-    Returns (N, 3) float32 points and the (N, 2) (row, col) pixel of each one. Pixels with a
-    depth that is not finite, not positive or beyond max_range are dropped. With stride > 1
-    only every stride-th row and column is used.
+    An (H, W, 1) image, as Habitat's depth sensor gives it, is squeezed; any other shape raises
+    ValueError. Returns (N, 3) float32 points and the (N, 2) (row, col) pixel of each one.
+    Pixels with a depth that is not finite, not positive or beyond max_range are dropped. With
+    stride > 1 only every stride-th row and column is used.
     """
+    depth = np.asarray(depth)
+    if depth.ndim == 3 and depth.shape[2] == 1:
+        depth = depth[:, :, 0]
+    if depth.ndim != 2:
+        raise ValueError(f"depth must have shape (H, W) or (H, W, 1), got shape {depth.shape}")
     d = depth[::stride, ::stride]
     rows, cols = np.nonzero(np.isfinite(d) & (d > 0) & (d <= max_range))
     z = d[rows, cols]

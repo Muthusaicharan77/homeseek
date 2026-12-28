@@ -54,7 +54,8 @@
   aihabitat`. PyPI's `habitat-sim` is a 2023 dev build and is not used. habitat-lab on PyPI is
   `0.3.320260507`; it is not needed for this run and is not installed yet.
 - ROS 2: RoboStack `robostack-jazzy`, `ros-jazzy-rclpy` up to 7.1.13, linux-64 builds for Python
-  3.11 and 3.12 only. The ROS environment uses Python 3.12 with `ros-jazzy-rclpy`,
+  3.11, 3.12 and 3.14 (the 3.14 builds, via `ros2-rclpy`, were missed in the first lookup and
+  show in the run's solve log, `results/00_feasibility/same_env_solve_tail.log`). The ROS environment uses Python 3.12 with `ros-jazzy-rclpy`,
   `ros-jazzy-sensor-msgs` and `pyzmq`. No build shares a Python version with habitat-sim, so
   `same_env` is not expected to solve; the run tries it first (dry-run solve, log kept) and falls
   back to two environments joined by ZeroMQ.
