@@ -31,6 +31,7 @@ def test_roundtrip(tmp_path):
     assert len(eps[0].distractors) == 2
     assert eps[0].target.position == (2.0, 3.0, 0.4)  # world frame: height on z
     assert eps[0].move.new_position == (-3.0, 1.0, 0.4)
+    assert eps[0].move.distractor_near_old is True
     assert eps[1].humans[0].waypoints == [(0.0, 1.0), (2.0, 1.0)]
 
 
@@ -96,3 +97,16 @@ def test_fixture_positions_are_in_the_world_frame():
             assert 0.0 <= obj.position[2] <= 0.5, obj.instance_id
         if ep.move is not None:
             assert 0.0 <= ep.move.new_position[2] <= 0.5
+
+
+def test_move_carries_the_distractor_near_old_flag(tmp_path):
+    path = write_edited(tmp_path, 1, lambda d: d["move"].pop("distractor_near_old"))
+    with pytest.raises(EpisodeFormatError, match=r"line 1.*move\.distractor_near_old"):
+        load_episodes(path)
+    for bad in (1, 0, "yes", None):
+        path = write_edited(tmp_path, 1,
+                            lambda d, b=bad: d["move"].update(distractor_near_old=b))
+        with pytest.raises(EpisodeFormatError, match="distractor_near_old"):
+            load_episodes(path)
+    path = write_edited(tmp_path, 1, lambda d: d["move"].update(distractor_near_old=False))
+    assert load_episodes(path)[0].move.distractor_near_old is False

@@ -45,6 +45,9 @@ class MoveEvent:
     trigger: str  # "after_first_seen" or "step:<int>"
     new_position: tuple[float, float, float]
     new_yaw: float
+    # computed by the generator: a look-alike lies within 1.0 m horizontally of the target's
+    # old place (homeseek.episode_rules.distractor_near)
+    distractor_near_old: bool
 
 
 @dataclass
@@ -95,6 +98,12 @@ def _string(value, name):
 def _integer(value, name):
     if isinstance(value, bool) or not isinstance(value, int):
         raise EpisodeFormatError(f"{name} must be an integer")
+    return value
+
+
+def _boolean(value, name):
+    if not isinstance(value, bool):
+        raise EpisodeFormatError(f"{name} must be true or false")
     return value
 
 
@@ -160,7 +169,8 @@ def _move(value, name):
     if value is None:
         return None
     return _record(
-        MoveEvent, value, name, trigger=_trigger, new_position=_position, new_yaw=_number
+        MoveEvent, value, name, trigger=_trigger, new_position=_position, new_yaw=_number,
+        distractor_near_old=_boolean,
     )
 
 

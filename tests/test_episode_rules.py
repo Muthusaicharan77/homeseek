@@ -7,6 +7,7 @@ import pytest
 
 from homeseek.episode_rules import (
     distractor_count,
+    distractor_near,
     footprint_xy,
     moved_group,
     start_ok,
@@ -74,3 +75,12 @@ def test_a_deep_model_near_an_edge_never_overhangs():
     # the same pair along the shelf only: yaw near 0 would put its depth across 20 cm too
     assert not any(abs(math.cos(yaw)) > 0.95 and abs(position[0] - 0.1) > 0.02
                    for _, position, yaw in placed)
+
+
+def test_distractor_near_old_place_is_horizontal_within_one_metre():
+    old = (1.0, 2.0, 0.7)
+    assert distractor_near(old, [(1.6, 2.8, 0.4)])  # 1.0 m in xy, 0.3 m lower
+    assert not distractor_near(old, [(1.0, 3.01, 0.7)])
+    assert distractor_near(old, [(9.0, 9.0, 0.7), (0.5, 2.5, 1.1)])
+    assert not distractor_near(old, [])
+    assert distractor_near(old, [(2.4, 2.0, 0.7)], radius_m=1.5)

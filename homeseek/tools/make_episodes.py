@@ -4,24 +4,29 @@
       --glasses /mnt/work/data/glasses
 
 One command with a fixed seed (2): re-run it after the catalogue's attributes change and the
-episodes follow. Writes ``data/episodes/pilot.jsonl``, ``results/02_glasses/episodes_summary.json``
-and ``results/02_glasses/episode_example.png``.
+episodes follow. Writes ``data/episodes/pilot.jsonl`` with its provenance ``data/episodes/pilot.meta.json``,
+``results/02_glasses/episodes_summary.json`` and ``results/02_glasses/episode_example.png``.
 
 Per episode: a random start on the home's largest navmesh island; a target model drawn uniformly
 from the catalogue with 1-3 look-alikes (``distractors_for``); every pair lies on a support
-surface (its own footprint over the triangles, clear of the scene's object boxes and of the pairs
-already placed, nothing above it within 0.25 m) and is seen with at least 40 pixels from a
+surface (the 3 x 3 grid of its footprint over the triangles, not in a recess of the surface such
+as a sink basin, clear of the scene's object boxes and of the pairs already placed, nothing above
+its centre or corners within 0.25 m) and is seen with at least 40 pixels from a
 navigable point within 1 m on the start's island. Every second episode moves its target after
 first sight to other furniture at least 3 m away both in a straight line and on foot (shortest
-geodesic between any approach points of the two places), also seen from that island.
+geodesic between any approach points of the two places), also seen from that island; such an
+episode records whether a look-alike lies within 1 m of the old place (``distractor_near_old``).
+The homes' doors and their own HSSD eyeglasses are taken out of the world (``Home`` defaults).
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import random
+import subprocess
 import time
 from collections import Counter
 from dataclasses import dataclass
@@ -34,13 +39,15 @@ from homeseek.catalog import GlassesModel, description, distractors_for, load_ca
 from homeseek.episode import Episode, MoveEvent, ObjectPlacement, Pose2D, save_episodes
 from homeseek.episode_rules import (
     MIN_MOVE_M,
+    NEAR_OLD_M,
     distractor_count,
+    distractor_near,
     footprint_xy,
     moved_group,
     start_ok,
     valid_move,
 )
-from homeseek.hssd import ObjectIndex, scene_split
+from homeseek.hssd import HSSD_REVISION, ObjectIndex, scene_split
 from homeseek.placement import (
     ALLOWED_CATEGORIES,
     Surface,
@@ -59,6 +66,7 @@ MIN_PX = 40
 CATEGORY = "glasses"
 GLASSES_DIR = Path("/mnt/work/data/glasses")
 LOW_YIELD = 10  # homes with fewer episodes are logged in docs/problems.md
+POSITION = "bottom centre of the model's mesh box, world frame (REP-103, z up), metres"
 
 
 @dataclass
@@ -115,13 +123,17 @@ class _Generator:
             obstacles = [b for j, b in self.scene_boxes.items() if j != own]
             obstacles += [self.home.box(p.obj) for p in placed]
             got = sample_placement([surface], self.footprint(model), rng, obstacles=obstacles,
-                                   max_tries=SPOT_TRIES)
+                                   max_tries=SPOT_TRIES, counts=st["spot_rejected"])
             if got is None:
                 st["no_spot"] += 1
                 continue
             _, position, yaw = got
             if blocked_above(position, self.everything):
                 st["blocked"] += 1
+                continue
+            if blocked_above(position, self.everything, footprint_xy=self.footprint(model),
+                             yaw=yaw):
+                st["blocked_corner"] += 1
                 continue
             if obj is None:
                 obj = self.home.add_glasses(model, self.glasses_dir, position, yaw)
@@ -182,7 +194,8 @@ class _Generator:
                                obj=t.obj, accept=accept)
                 if m is None:
                     return None
-                move = MoveEvent("after_first_seen", _xyz(m.position), m.yaw)
+                near = distractor_near(t.position, [p.position for p in placed[1:]])
+                move = MoveEvent("after_first_seen", _xyz(m.position), m.yaw, near)
             for _ in range(START_TRIES):
                 start = home.random_navigable(rng, self.island)
                 if start_ok(home.geodesic(start, t.view[0])):
@@ -223,8 +236,9 @@ def _placement(instance_id: str, p: Placed) -> ObjectPlacement:
 
 def new_stats() -> dict:
     return {"episodes": 0, "skipped": 0, "attempts": 0, "placed": 0, "no_spot": 0, "blocked": 0,
-            "unseen": 0, "move_rejected": 0, "hidden_later": 0, "start_failed": 0,
-            "target_furniture": [], "moved_furniture": []}
+            "blocked_corner": 0, "unseen": 0, "move_rejected": 0, "hidden_later": 0,
+            "start_failed": 0, "spot_rejected": {}, "target_furniture": [],
+            "moved_furniture": []}
 
 
 def make_episodes(home: Any, scene_id: str, catalog: list, n: int, seed: int, *,
@@ -268,6 +282,8 @@ def summarise(episodes: list, homes: dict) -> dict:
             "episodes": len(mine),
             "moved_share": round(sum(e.move is not None for e in mine) / len(mine), 3)
             if mine else None,
+            "distractor_near_old": sum(e.move is not None and e.move.distractor_near_old
+                                       for e in mine),
             "distractors": {str(k): v for k, v in
                             sorted(Counter(len(e.distractors) for e in mine).items())},
             "target_furniture": dict(sorted(furniture.items())),
@@ -349,6 +365,37 @@ def draw_example(home: Any, episode: Episode, catalog: dict, glasses_dir: Path,
     plt.close(fig)
 
 
+def catalog_sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def git_commit() -> str:
+    """HEAD of the checkout the generator runs from, with "-dirty" if it has local changes."""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], capture_output=True, text=True,
+                              check=True).stdout.strip()
+
+    head = git("rev-parse", "HEAD")
+    return head + ("-dirty" if git("status", "--porcelain", "--untracked-files=no") else "")
+
+
+def episode_meta(catalog_path: Path, *, seed: int, commit: str, open_doors: bool,
+                 remove_scene_glasses: bool, episodes: int = 0) -> dict:
+    """Provenance of an episode file, written next to it as ``<name>.meta.json``."""
+    return {
+        "hssd_revision": HSSD_REVISION,
+        "catalog": str(catalog_path),
+        "catalog_sha256": catalog_sha256(catalog_path),
+        "generator_commit": commit,
+        "seed": seed,
+        "open_doors": open_doors,
+        "remove_scene_glasses": remove_scene_glasses,
+        "position": POSITION,
+        "distractor_near_old_m": NEAR_OLD_M,
+        "episodes": episodes,
+    }
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--hssd", type=Path, required=True)
@@ -366,6 +413,7 @@ def main() -> None:
 
     from homeseek.sim.home import Home
 
+    commit = git_commit()
     catalog = load_catalog(a.catalog)
     by_id = {m.model_id: m for m in catalog}
     pilot = json.loads(a.homes.read_text())
@@ -378,7 +426,8 @@ def main() -> None:
         t0 = time.time()
         home = Home(a.hssd, scene_id)
         try:
-            stats: dict = {}
+            stats: dict = {"doors_removed": home.doors_removed(),
+                           "scene_glasses_removed": home.scene_glasses_removed()}
             mine = make_episodes(home, scene_id, catalog, a.per_home, a.seed,
                                  glasses_dir=a.glasses, stats=stats,
                                  first_index=k * INDEX_STRIDE)
@@ -399,6 +448,9 @@ def main() -> None:
               "blocked", stats["blocked"], f"{stats['seconds']} s", flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     save_episodes(a.out, episodes)
+    meta = episode_meta(a.catalog, seed=a.seed, commit=commit, open_doors=True,
+                        remove_scene_glasses=True, episodes=len(episodes))
+    a.out.with_suffix(".meta.json").write_text(json.dumps(meta, indent=1) + "\n")
     summary = {
         "seed": a.seed,
         "episode_seed": "random.Random(seed * 1000 + index), home k draws indices from k * 100",
@@ -408,7 +460,15 @@ def main() -> None:
         "catalogue_models": len(catalog),
         "catalogue_checked": sum(m.checked for m in catalog),
         "episodes": len(episodes),
+        "distractor_near_old_m": NEAR_OLD_M,
+        "generator_commit": commit,
         **summarise(episodes, homes),
+        "rejected_total": {
+            "blocked_centre": sum(r["blocked"] for r in homes.values()),
+            "blocked_corner_only": sum(r["blocked_corner"] for r in homes.values()),
+            **dict(sorted(sum((Counter(r["spot_rejected"]) for r in homes.values()),
+                              Counter()).items())),
+        },
         "low_yield_homes": [h for h, row in homes.items() if row["episodes"] < LOW_YIELD],
         "example_episode": example,
         "run_seconds": round(time.time() - began, 1),

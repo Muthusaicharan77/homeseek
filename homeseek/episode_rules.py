@@ -13,6 +13,7 @@ import numpy as np
 
 MIN_MOVE_M = 3.0  # geodesic distance between the old and the new place of a moved target
 START_M = (3.0, 25.0)  # geodesic distance from the start to the target's approach point
+NEAR_OLD_M = 1.0  # horizontal radius of "a look-alike stays near the target's old place"
 
 
 def valid_move(old_surface: int, new_surface: int, geodesic_m: float,
@@ -52,3 +53,12 @@ def footprint_xy(bounds: Any) -> tuple[float, float]:
     """
     lo, hi = np.asarray(bounds, dtype=float)
     return float(hi[2] - lo[2]), float(hi[0] - lo[0])
+
+
+def distractor_near(old_position: Any, distractor_positions: Any,
+                    radius_m: float = NEAR_OLD_M) -> bool:
+    """Whether a look-alike lies within ``radius_m`` horizontally (world x, y) of the target's
+    old place: the moved episodes where a robot that trusts its memory finds a wrong pair."""
+    old = np.asarray(old_position, dtype=float)[:2]
+    return any(float(np.hypot(*(np.asarray(p, dtype=float)[:2] - old))) <= radius_m + 1e-9
+               for p in distractor_positions)
