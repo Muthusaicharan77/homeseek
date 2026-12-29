@@ -312,11 +312,11 @@ def draw_example(home: Any, episode: Episode, catalog: dict, glasses_dir: Path,
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
+    from homeseek.sim.home import add_episode_glasses
     from homeseek.sim.visibility import visible_from
 
     island = home.largest_island()
-    ids = [home.add_glasses(catalog[p.model_id], glasses_dir, p.position, p.yaw)
-           for p in [episode.target, *episode.distractors]]
+    ids = add_episode_glasses(home, episode, catalog, glasses_dir)
     try:
         view = visible_from(home, ids[0], episode.target.position, island, MIN_PX)
         obs = home.render(Pose2D(float(view[0][0]), float(view[0][1]), view[1]))

@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 
 from homeseek.catalog import GlassesModel, model_path
-from homeseek.episode import Pose2D
+from homeseek.episode import Episode, Pose2D
 from homeseek.geometry import (
     camera_pose_matrix,
     habitat_quat_to_yaw,
@@ -37,6 +37,7 @@ AGENT_RADIUS = 0.25  # m
 AGENT_HEIGHT = 1.4  # m
 GLASSES_SEMANTIC_BASE = 10_000  # semantic ids of added glasses start here
 SNAP_TOL = 0.1  # m: a pose snapped further than this keeps the ground-floor height
+COLLIDED_TOL = 0.01  # m: a step ending further from where it aimed hit something
 DOOR, EYEGLASSES = "door", "eyeglasses"  # HSSD main_category values taken out of the world
 
 
@@ -325,6 +326,23 @@ class Home:
             p = np.array([p[0], p[1], 0.0])
         return world_to_habitat(p)
 
+    def try_step(self, pose: Pose2D, target: Pose2D) -> tuple[Pose2D, bool]:
+        """Drive from ``pose`` towards ``target`` on the navmesh, sliding along its edges:
+        (where the robot gets, with the target's yaw; whether it ended more than
+        COLLIDED_TOL from the target)."""
+        z = self._floor(pose)
+        got = np.array(self._sim.pathfinder.try_step(world_to_habitat((pose.x, pose.y, z)),
+                                                     world_to_habitat((target.x, target.y, z))))
+        if not np.all(np.isfinite(got)):
+            return Pose2D(pose.x, pose.y, target.yaw), True
+        x, y, _ = habitat_to_world(got)
+        collided = math.hypot(x - target.x, y - target.y) > COLLIDED_TOL
+        return Pose2D(float(x), float(y), target.yaw), collided
+
+    def floor_height(self, pose: Pose2D) -> float:
+        """The height the robot stands at under this pose (as ``render`` places it)."""
+        return self._floor(pose)
+
     def navigable(self, xy: Any) -> bool:
         """Whether the floor point (z 0 unless given) is on the navmesh."""
         return bool(self._sim.pathfinder.is_navigable(self._hab(xy)))
@@ -373,6 +391,20 @@ class Home:
 
     def close(self) -> None:
         self._sim.close()
+
+
+def add_episode_glasses(home: Any, episode: Episode, catalog: dict, model_dir: Path) -> list:
+    """Put an episode's pairs where it starts: object ids, the target first, then the
+    distractors in order. ``catalog`` maps model id to model. On failure none stay."""
+    ids: list = []
+    try:
+        for p in (episode.target, *episode.distractors):
+            ids.append(home.add_glasses(catalog[p.model_id], model_dir, p.position, p.yaw))
+    except Exception:
+        for i in ids:
+            home.remove(i)
+        raise
+    return ids
 
 
 def mn_vector(v: Any):

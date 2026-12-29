@@ -473,3 +473,31 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   nodes through `micromamba run -n rtabmap`.
 - Not taken: moving the whole `ros` environment to Python 3.14 (rebuilds everything already
   checked) and building RTAB-Map from source (the laptop has no sudo for its dependencies).
+
+## 2026-12-29: the sim server, its protocol and the move (plan 3, task 2)
+
+- "First seen" = the first frame with at least 40 target pixels (`MIN_PX`). After it, the target
+  moves on the first frame where it has had no pixel at all for 20 steps (2 s of sim time) in a
+  row and the new place is not in view, so the move never happens on camera. "In view" is
+  `homeseek.geometry.in_view` of the new place (the bottom centre of the pair) with the current
+  frame's depth and an occlusion margin of 0.15 m. The episode format also allows a `step:<n>`
+  trigger; no pilot episode uses it, and the server refuses it.
+- Protocol (`homeseek/bridge_protocol.py`): ZeroMQ REQ/REP, frame 0 JSON
+  `{kind, meta, arrays: {name: [dtype, shape]}}`, then one raw buffer per array. Requests
+  `reset`, `step`, `finish`, `info`, `close`; replies `obs`, `outcome`, `info`, `close`,
+  `error`. After `close` the server exits.
+- The server owns every number that needs Habitat, because the ROS side cannot load it and a
+  REQ/REP socket has one client. `reset` also answers `goal` (the pose within 1 m of the target,
+  on the start's island, that sees most of it) and `start_geodesic`; every `obs` carries
+  `floor_z` (the height the robot stands at, for the odometry and tf); `finish` answers the
+  trajectory (entry 0 is the start, entry k is step k), the move step and pose, the final pixel
+  counts and distances, and the geodesics start to target, old place to new and move pose to new
+  (null where they do not apply).
+- `moved` in an `obs` stays true from the step of the move on.
+- Sim time `t` counts over all episodes: each `step` and each `reset` adds 0.1 s, so `/clock`
+  never repeats or goes back.
+- Without odometry noise `odom_pose` is the true pose. With noise it integrates the noisy
+  commanded velocities (2 % of each speed, plus 0.002 rad/s on the turn rate), also while a wall
+  holds the robot, as slipping wheels would.
+- `collided`: the navmesh step ended more than 1 cm from where the motion aimed. Below 0.1 m/s a
+  step is shorter than that, so creeping into a wall is not reported.

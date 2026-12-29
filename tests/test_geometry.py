@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 import numpy as np
 import pytest
 
@@ -179,3 +181,19 @@ def test_camera_pose_matrix_turns_with_the_yaw():
     T = camera_pose_matrix(Pose2D(1.0, 2.0, np.pi / 2), height=1.25, pitch_deg=0.0)
     np.testing.assert_allclose(T[:3, 2], [0, 1, 0], atol=1e-12)
     np.testing.assert_allclose(T[:3, 3], [1.0, 2.0, 1.25], atol=1e-12)
+
+
+def test_in_view_front_behind_outside_and_occluded():
+    from homeseek.geometry import in_view
+
+    K = Intrinsics.from_hfov(79.0, 640, 480)
+    T = camera_pose_matrix(Pose2D(1.0, 2.0, math.pi / 2), 1.25, 0.0)  # looking along +y
+    ahead = np.array([1.0, 4.0, 1.25])  # 2 m in front
+    far = np.full((480, 640), 10.0, dtype=np.float32)
+    assert in_view(ahead, T, K, far)
+    assert not in_view(np.array([1.0, 0.0, 1.25]), T, K, far)  # behind
+    assert not in_view(np.array([5.0, 4.0, 1.25]), T, K, far)  # right of the image
+    assert not in_view(np.array([1.0, 4.0, 4.0]), T, K, far)  # above the image
+    assert not in_view(ahead, T, K, np.full((480, 640), 1.0, np.float32))  # something closer
+    assert in_view(ahead, T, K, np.full((480, 640), 1.9, np.float32))  # within the margin
+    assert not in_view(ahead, T, K, np.full((480, 640), 1.9, np.float32), occl_margin=0.05)

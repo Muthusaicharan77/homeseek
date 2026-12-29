@@ -89,6 +89,20 @@ def camera_pose_matrix(
     return T
 
 
+def in_view(point_world: Any, T_world_cam: np.ndarray, K: Intrinsics, depth: np.ndarray,
+            occl_margin: float = 0.15) -> bool:
+    """Whether the camera could see the world point: in front of it, projecting into the image,
+    and the depth at that pixel at least the point's distance along z less ``occl_margin``
+    (metres; anything nearer hides it). A depth of 0 (no return) counts as hidden."""
+    x, y, z = (np.asarray(point_world, dtype=float) - T_world_cam[:3, 3]) @ T_world_cam[:3, :3]
+    if z <= 0:
+        return False
+    col, row = round(K.fx * x / z + K.cx), round(K.fy * y / z + K.cy)
+    if not (0 <= col < K.width and 0 <= row < K.height):
+        return False
+    return bool(depth[row, col] >= z - occl_margin)
+
+
 def world_to_robot_xy(p_world: np.ndarray, robot: Pose2D) -> np.ndarray:
     """World points, shape (..., 2) or (..., 3), as (x forward, y left) in the robot frame."""
     T = pose2d_to_matrix(robot)
