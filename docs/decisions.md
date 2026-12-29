@@ -234,6 +234,9 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   and checked by the author in full, not from a vision-language model: the spec's VLM step was
   meant for thousands of models, and this catalogue has tens. Until that check, attributes are
   taken from model names (`checked: false`).
+- Superseded by the Task 4 entry below for the counts: `glasses_import.json` was re-written by
+  later imports, and the 30 / 39 / 8 figures here are those of the first import, no longer in
+  that file; the Task 4 entry has the current counts.
 - Sources: HSSD's 3 eyeglasses models (CC BY-NC 4.0) and Objaverse (`objaverse==0.1.7` in the
   laptop `hab` env), only LVIS `spectacles` and `sunglasses` under CC BY 4.0 or CC0 1.0. Counts are
   in `results/02_glasses/glasses_import.json`: 222 eyewear models, 215 with a kept licence, 30
