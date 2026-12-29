@@ -36,6 +36,7 @@ AGENT_RADIUS = 0.25  # m
 AGENT_HEIGHT = 1.4  # m
 GLASSES_SEMANTIC_BASE = 10_000  # semantic ids of added glasses start here
 SNAP_TOL = 0.1  # m: a pose snapped further than this keeps the ground-floor height
+DOOR, EYEGLASSES = "door", "eyeglasses"  # HSSD main_category values taken out of the world
 
 
 def gpu_device_id() -> int:
@@ -89,12 +90,15 @@ class Home:
     """An HSSD scene with an RGB-D + semantic camera on a navmesh agent."""
 
     def __init__(self, data_dir: Path, scene_id: str, camera: CameraSpec = CameraSpec(),
-                 seed: int = 0, open_doors: bool = True):
+                 seed: int = 0, open_doors: bool = True, remove_scene_glasses: bool = True):
         """``open_doors`` takes the scene's doors (HSSD main_category "door") out before the
-        navmesh is built: closed doors split a home into rooms the robot cannot leave
-        (docs/decisions.md). Their boxes stay in ``obstacle_boxes``, so its indices still match
-        the scene's ``object_instances``. Scene id "NONE" gives an empty world without a
-        navmesh, for rendering glasses alone (``render`` then needs ``floor_z``)."""
+        navmesh is built: closed doors split a home into rooms the robot cannot leave.
+        ``remove_scene_glasses`` takes out the scene's own eyeglasses (main_category
+        "eyeglasses"): a pair no episode lists could match the query (docs/decisions.md).
+        Removed instances have no box in ``obstacle_boxes`` and are listed by
+        ``removed_instances``; instance indices stay those of the scene's ``object_instances``.
+        Scene id "NONE" gives an empty world without a navmesh, for rendering glasses alone
+        (``render`` then needs ``floor_z``)."""
         import habitat_sim
 
         setup_gpu_egl()
@@ -125,11 +129,13 @@ class Home:
             self._scene_ids = sorted(self._rom.get_object_id_by_handle(h)
                                      for h in self._rom.get_object_handles())
             self._local_boxes: dict[int, np.ndarray] = {}  # object id -> glasses box
-            self._removed: dict[int, np.ndarray] = {}  # object id -> world box, doors taken out
+            self._removed: dict[int, str] = {}  # object id -> category, taken out
             empty = scene_id == "NONE"
-            if open_doors and not empty:
-                for obj_id in self._door_ids():
-                    self._removed[obj_id] = self.box(obj_id)
+            remove = {c for c, on in ((DOOR, open_doors), (EYEGLASSES, remove_scene_glasses))
+                      if on}
+            if remove and not empty:
+                for obj_id, category in self._ids_with_category(remove):
+                    self._removed[obj_id] = category
                     self._rom.remove_object_by_id(obj_id)
             ns = habitat_sim.NavMeshSettings()
             ns.set_defaults()
@@ -148,25 +154,36 @@ class Home:
 
     # objects ------------------------------------------------------------------------------
 
-    def _door_ids(self) -> list[int]:
-        """Object ids of the scene instances whose model is an HSSD door."""
+    def _ids_with_category(self, categories: set) -> list[tuple[int, str]]:
+        """(object id, category) of the scene instances whose model's HSSD main_category is
+        one of these."""
         from homeseek.hssd import ObjectIndex
 
         scene = json.loads((self.data_dir / "scenes" / f"{self.scene_id}.scene_instance.json")
                            .read_text())
         index = ObjectIndex.from_csv(self.data_dir / "semantics" / "objects.csv")
-        doors = []
+        found = []
         for obj_id, instance in zip(self._scene_ids, scene["object_instances"]):
             model_id = instance["template_name"].rsplit("/", 1)[-1]
-            if index.category(model_id) == "door":
+            category = index.category(model_id)
+            if category in categories:
                 handle = self._object(obj_id).handle
                 if not handle.startswith(model_id):
                     raise RuntimeError(f"object {obj_id} ({handle}) is not instance {model_id}")
-                doors.append(obj_id)
-        return doors
+                found.append((obj_id, category))
+        return found
 
     def doors_removed(self) -> int:
-        return len(self._removed)
+        return sum(c == DOOR for c in self._removed.values())
+
+    def scene_glasses_removed(self) -> int:
+        return sum(c == EYEGLASSES for c in self._removed.values())
+
+    def removed_instances(self) -> dict[int, str]:
+        """Instance index (into ``object_instances``) -> HSSD category of each instance taken
+        out of the world."""
+        return {i: self._removed[obj_id] for i, obj_id in enumerate(self._scene_ids)
+                if obj_id in self._removed}
 
     def _object(self, obj_id: int):
         obj = self._rom.get_object_by_id(obj_id)
@@ -239,7 +256,8 @@ class Home:
         self._object(obj_id).semantic_id = int(semantic_id)
 
     def scene_object_ids(self) -> list[int]:
-        """Object ids of the scene's instances; entry i belongs to ``object_instances[i]``."""
+        """Object ids of the scene's instances; entry i belongs to ``object_instances[i]``
+        (also for instances taken out of the world)."""
         return list(self._scene_ids)
 
     def scene_semantic_ids(self) -> set:
@@ -259,10 +277,12 @@ class Home:
         world = habitat_to_world(np.array(hab))
         return np.array([world.min(axis=0), world.max(axis=0)])
 
-    def obstacle_boxes(self) -> list[np.ndarray]:
-        """World boxes of the scene's objects; box i belongs to ``object_instances[i]``
-        (a door taken out keeps the box it had)."""
-        return [self._removed[i] if i in self._removed else self.box(i) for i in self._scene_ids]
+    def obstacle_boxes(self) -> dict[int, np.ndarray]:
+        """World boxes of the scene objects in the world, by instance index: ``boxes[i]``
+        belongs to ``object_instances[i]``; instances taken out (``removed_instances``) have
+        none."""
+        return {i: self.box(obj_id) for i, obj_id in enumerate(self._scene_ids)
+                if obj_id not in self._removed}
 
     # camera -------------------------------------------------------------------------------
 

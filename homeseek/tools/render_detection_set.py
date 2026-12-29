@@ -82,9 +82,10 @@ class _Renderer:
         scene = json.loads((Path(h.data_dir) / "scenes" / f"{h.scene_id}.scene_instance.json")
                            .read_text())
         marked = []
-        for obj_id, inst in zip(h.scene_object_ids(), scene["object_instances"]):
+        removed = h.removed_instances()  # Home takes them out by default since d7f7d47's set
+        for i, (obj_id, inst) in enumerate(zip(h.scene_object_ids(), scene["object_instances"])):
             model_id = inst["template_name"].rsplit("/", 1)[-1]
-            if model_id in hssd_glasses:
+            if model_id in hssd_glasses and i not in removed:
                 sid = SCENE_GLASSES_SEMANTIC + len(marked)
                 h.set_semantic_id(obj_id, sid)
                 marked.append((sid, model_id))

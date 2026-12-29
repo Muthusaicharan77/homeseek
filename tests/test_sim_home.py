@@ -76,7 +76,7 @@ def placed(home, tables, glasses, rng):
         assert got is not None
         i, position, yaw = got
         own = surfaces[i].furniture_instance
-        others = [b for j, b in enumerate(boxes) if j != own]
+        others = [b for j, b in boxes.items() if j != own]
         got = sample_placement([surfaces[i]], (0.14, 0.15), rng, obstacles=others)
         if got is None:
             continue
@@ -102,10 +102,12 @@ def test_frames_have_the_promised_types(home):
 
 def test_obstacle_boxes_follow_the_scene_instances(home, tables):
     scene, surfaces = tables
-    boxes = home.obstacle_boxes()
-    assert surfaces
-    assert len(boxes) == len(scene["object_instances"])
-    assert all(b.shape == (2, 3) and np.all(b[0] <= b[1]) for b in boxes)
+    boxes, removed = home.obstacle_boxes(), home.removed_instances()
+    assert surfaces and removed
+    # every instance either has its box or was taken out of the world, never both
+    assert set(boxes) | set(removed) == set(range(len(scene["object_instances"])))
+    assert not set(boxes) & set(removed)
+    assert all(b.shape == (2, 3) and np.all(b[0] <= b[1]) for b in boxes.values())
     for s in surfaces:  # each table box holds its own support surface
         box = boxes[s.furniture_instance]
         points = s.triangles.reshape(-1, 3)
@@ -125,7 +127,7 @@ def test_glasses_on_a_table_are_seen_moved_and_read_back(home, tables, glasses):
         assert box[0][2] == pytest.approx(position[2], abs=1e-4)  # resting on the surface
         np.testing.assert_allclose((box[0][:2] + box[1][:2]) / 2, position[:2], atol=1e-4)
         assert 0.10 < np.ptp(box[:, :2], axis=0).max() < 0.25
-        assert all(not np.array_equal(b, box) for b in home.obstacle_boxes())
+        assert all(not np.array_equal(b, box) for b in home.obstacle_boxes().values())
 
         before = home.render(pose)["semantic"] == home.semantic_id(obj)
         target = position
@@ -233,6 +235,13 @@ def test_doors_are_taken_out(home, tables):
     doors = [o for o in scene["object_instances"]
              if index.category(o["template_name"].rsplit("/", 1)[-1]) == "door"]
     assert doors and home.doors_removed() == len(doors)
+    removed = home.removed_instances()
+    assert sorted(removed) == [i for i, o in enumerate(scene["object_instances"]) if o in doors]
+    assert set(removed.values()) == {"door"}
+    for i in removed:  # no phantom box, no object left in the world
+        assert i not in home.obstacle_boxes()
+        with pytest.raises(KeyError):
+            home.box(home.scene_object_ids()[i])
     assert len(home.scene_semantic_ids()) <= len(scene["object_instances"]) - len(doors) + 1
 
 
@@ -260,7 +269,7 @@ def test_glasses_alone_in_an_empty_world_cover_at_least_the_scene_pixels(home, t
 
 def test_scene_object_ids_follow_the_instances_and_take_new_semantic_ids(home):
     ids = home.scene_object_ids()
-    assert len(ids) == len(home.obstacle_boxes())
+    assert len(ids) == len(home.obstacle_boxes()) + len(home.removed_instances())
     old = home.semantic_id(ids[0])
     home.set_semantic_id(ids[0], 20_000)
     try:

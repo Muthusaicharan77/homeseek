@@ -78,7 +78,7 @@ def find_spot(home, surfaces, boxes, model: GlassesModel, root: Path, rng):
         if got is None:
             break
         i, position, yaw = got
-        others = [b for j, b in enumerate(boxes) if j != surfaces[i].furniture_instance]
+        others = [b for j, b in boxes.items() if j != surfaces[i].furniture_instance]
         got = sample_placement([surfaces[i]], (0.14, 0.15), rng, obstacles=others)
         if got is None:
             continue

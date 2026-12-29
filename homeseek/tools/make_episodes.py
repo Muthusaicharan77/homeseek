@@ -112,7 +112,7 @@ class _Generator:
             if surface is None:
                 break
             own = surface.furniture_instance  # its box contains its own top
-            obstacles = [b for j, b in enumerate(self.scene_boxes) if j != own]
+            obstacles = [b for j, b in self.scene_boxes.items() if j != own]
             obstacles += [self.home.box(p.obj) for p in placed]
             got = sample_placement([surface], self.footprint(model), rng, obstacles=obstacles,
                                    max_tries=SPOT_TRIES)

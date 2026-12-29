@@ -317,6 +317,10 @@ Every problem met while building, with each attempted fix and its result.
   shows any of their pixels, and listing them as look-alikes in positive views.
 - Result: handled in `homeseek.tools.render_detection_set`; how often a negative was drawn again
   is in each negative record (`rejected_before`), not committed.
+- Later (final review, 2026-12-29): the same pairs were also in every episode of those homes
+  without being listed, and could match the query. `Home` now takes them out of the world by
+  default (`docs/decisions.md`); `render_detection_set` skips the ones taken out. The detection
+  results of 2026-12-29 were rendered before this, with the scene pairs in place.
 
 ## 2026-12-29: first Kaggle detection run found no input
 
@@ -335,3 +339,12 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: `scene_files` now lists `semantics/objects.csv` with every scene, so `download_scenes`
   fetches it (`tests/test_hssd.py`).
 - Result: fixed.
+
+## 2026-12-29: removed doors kept phantom boxes (final review)
+
+- Problem: `Home.obstacle_boxes()` returned the box a door had before it was taken out, so
+  placements next to an open doorway were still tested against the missing door.
+- Tried: `obstacle_boxes()` now returns only the boxes of objects in the world, keyed by
+  instance index; `removed_instances()` lists what was taken out (doors and the scene's own
+  eyeglasses). Callers (`make_episodes`, `contact_sheet`, the sim tests) use the dict.
+- Result: fixed; the sim tests check that no removed instance has a box.

@@ -300,7 +300,8 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   wheeled robot without an arm cannot leave. In pilot home 107734119_175999935 the largest island
   grew from 85.7 to 200.7 m2 (`results/02_glasses/navmesh_islands.json`); before that, none of
   its support surfaces could be seen from the largest island and it gave no episode. The removed
-  doors keep their boxes in `obstacle_boxes()`, so its indices still match `object_instances`.
+  doors keep their boxes in `obstacle_boxes()`, so its indices still match `object_instances`
+  (superseded on 2026-12-29: removed instances have no box, below).
 - A pair's footprint is the model's own depth x width from its mesh box (`glasses_bounds`,
   `episode_rules.footprint_xy`): depth along world x and width along y at yaw 0. Obstacles are
   the scene's object boxes without the furniture whose surface is sampled (its box holds its own
@@ -421,3 +422,14 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   that a pair in the middle of a 30 cm basin still sees its rim. `blocked_above` also tests the
   footprint's corners, not only its centre. Rejections per reason are counted
   (`spot_rejected`, `blocked_corner` in `results/02_glasses/episodes_summary.json`).
+- The scene's own HSSD eyeglasses (main_category "eyeglasses"; one instance in
+  104862660_172226844, two in 108736737_177263406) are taken out of the world like the doors:
+  `Home(remove_scene_glasses=True)`, the default. They were an unlisted pair in every episode
+  of those homes, and two of the three HSSD models read "the black rectangular full-rim
+  glasses", the query of some episodes there. Listing them as look-alikes would have kept a few
+  natural look-alikes but made some queries ambiguous; taking them out keeps every query
+  unambiguous and the episode format as it is.
+- `Home.obstacle_boxes()` returns a dict, instance index to world box, with only the objects in
+  the world: `boxes[i]` still belongs to `object_instances[i]`, and the removed doors and
+  eyeglasses have no box (before, a removed door kept a phantom box that blocked placements in
+  the doorway). `Home.removed_instances()` lists them with their category.
