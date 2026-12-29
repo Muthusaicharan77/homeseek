@@ -400,3 +400,16 @@ Every problem met while building, with each attempted fix and its result.
   the same texture image unit" for `rviz/glsl120/indexed_8bit_image` (the map shader, Mesa).
 - Tried: nothing yet; the run only measured memory and nobody looked at the window.
 - Result: open. Check that the map is drawn when the RViz view is set up.
+
+## 2026-12-29: in env `ros`, pytest skips the whole `tests/` folder
+
+- Problem: `python -m pytest -q` in env `ros` ran only the ROS tests and reported one skip. The
+  `launch_testing` pytest plugin imports every test file while collecting, and the module-level
+  `importorskip("habitat_sim")` of `tests/test_sim_home.py` escapes its `except Exception`, which
+  skips the folder.
+- Tried: with `-p no:launch_testing -p no:launch_testing_ros -p no:launch_ros` the same
+  environment runs all of `tests/`.
+- Result: not changed, the launch tests need the plugin. In env `ros` run the ROS tests
+  (`colcon test`, or `pytest -m ros`, which live under `ros/src/homeseek_ros/test`); the other
+  tests run in env `hab` and on the development machine. A ROS test placed in `tests/` would be
+  skipped silently.
