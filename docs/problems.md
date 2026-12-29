@@ -364,3 +364,17 @@ Every problem met while building, with each attempted fix and its result.
   stage alone has 37.9 m2 of floor. The largest island with objects lies at 0.12 m, on the
   ground floor (every home's largest island is between 0.08 and 0.18 m). `no_objects` is the
   stage alone, not a floor plan; the module docstring now says so.
+
+## 2026-12-29: glasses placed inside sink basins (final review)
+
+- Problem: a counter's support mesh holds the floor of its sink basin, and the footprint test
+  (centre and corners over the surface at one height) accepted a pair lying in the basin
+  (row 1, column 4 of `results/02_glasses/detection/examples.png`, rendered from the d7f7d47
+  episodes).
+- Tried: `sample_placement` rejects a spot where the same furniture's support surface rises more
+  than 3 cm within 15 cm around the footprint, and tests the footprint's 3 x 3 grid instead of
+  five points; `blocked_above` tests the corners too (`docs/decisions.md`).
+- Result: fixed in the regenerated pilot set: 1415 sampled spots were rejected as in a recess,
+  121 for an edge midpoint off the surface and 64 attempts for a surface over a corner
+  (`rejected_total` in `results/02_glasses/episodes_summary.json`); every home still gave 20
+  episodes. The detection examples figure is from before the fix and still shows the basin.

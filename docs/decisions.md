@@ -336,6 +336,7 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
 - The pilot set `data/episodes/pilot.jsonl`: 200 episodes, 120 train, 40 val, 40 test, half of
   each split with a move (`results/02_glasses/episodes_summary.json`). It was generated before
   the author checked the catalogue's attributes; re-run `python -m homeseek.tools.make_episodes` after the check (same seed, same command).
+  Regenerated on 2026-12-29 after the final review fixes (below).
 
 ## 2026-12-28: glasses detection-at-distance test, method (plan 2, Task 6)
 
@@ -436,3 +437,28 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   the world: `boxes[i]` still belongs to `object_instances[i]`, and the removed doors and
   eyeglasses have no box (before, a removed door kept a phantom box that blocked placements in
   the doorway). `Home.removed_instances()` lists them with their category.
+- Moved episodes carry a computed flag, `move.distractor_near_old`: a look-alike lies within
+  1.0 m horizontally of the target's old place (`homeseek.episode_rules.distractor_near`). It
+  marks the spec's "look-alike stays near the old place" subgroup, where a robot that trusts its
+  memory finds the wrong pair; a deliberately built subgroup waits for plan 8. The episode format
+  now requires the field on every move.
+- Provenance: `data/episodes/pilot.meta.json` next to the episodes records the HSSD revision,
+  the catalogue's sha256, the generator commit (with "-dirty" if code or inputs had local
+  changes), the seed, `open_doors` and `remove_scene_glasses`, and the position convention
+  (bottom centre of the model's mesh box, world frame). `tests/test_pilot_episodes.py` (CI, no
+  Habitat) checks that the catalogue's hash matches the meta and that every query and every
+  placement's description is what the committed catalogue gives its model, so a catalogue change
+  without a re-run fails CI.
+- The pilot set regenerated with these fixes (`results/02_glasses/episodes_summary.json`,
+  generator commit 7032b85): 200 episodes, 120 train, 40 val, 40 test, moved share 0.5 in every
+  split, no index skipped. The scene's own eyeglasses taken out: 1 in 104862660_172226844 and 2
+  in 108736737_177263406 (`scene_glasses_removed`). `distractor_near_old` holds for 15 of the
+  100 moved episodes (train 12, val 1, test 2): too few for statistics on that subgroup.
+- What the new placement checks rejected over the 10 homes (`rejected_total`): 1415 sampled
+  spots in a recess and 121 with an edge midpoint off the surface (both counted per try inside
+  `sample_placement`, up to 50 tries per placement attempt), and 64 placement attempts with a
+  surface over a corner but not over the centre (11 were blocked over the centre).
+- The detection-at-distance results of 2026-12-29 (`results/02_glasses/detection/`) stay as they
+  are: they were computed on the d7f7d47 episode set (scene eyeglasses still in place, the old
+  placement checks). The detector's recall does not depend on which seeds placed the pairs; the
+  test is run again once after the author's catalogue check.

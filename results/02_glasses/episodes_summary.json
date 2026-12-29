@@ -7,45 +7,49 @@
  "catalogue_models": 35,
  "catalogue_checked": 0,
  "episodes": 200,
+ "distractor_near_old_m": 1.0,
+ "generator_commit": "7032b850a6306044a497227f922a1e5ec82775b2",
  "splits": {
   "train": {
    "homes": 6,
    "episodes": 120,
    "moved_share": 0.5,
+   "distractor_near_old": 12,
    "distractors": {
     "1": 33,
-    "2": 45,
-    "3": 42
+    "2": 44,
+    "3": 43
    },
    "target_furniture": {
-    "bed": 10,
-    "bench": 2,
-    "cabinet": 35,
-    "chest_of_drawers": 8,
-    "couch": 16,
-    "counter": 20,
-    "stand": 6,
-    "table": 23
+    "bed": 11,
+    "bench": 1,
+    "cabinet": 30,
+    "chest_of_drawers": 11,
+    "couch": 14,
+    "counter": 21,
+    "stand": 5,
+    "table": 27
    },
-   "skipped": 1
+   "skipped": 0
   },
   "val": {
    "homes": 2,
    "episodes": 40,
    "moved_share": 0.5,
+   "distractor_near_old": 1,
    "distractors": {
     "1": 11,
     "2": 18,
     "3": 11
    },
    "target_furniture": {
-    "bed": 5,
-    "cabinet": 13,
+    "bed": 4,
+    "cabinet": 8,
     "chest_of_drawers": 2,
-    "couch": 9,
+    "couch": 11,
     "counter": 3,
-    "stand": 1,
-    "table": 7
+    "stand": 4,
+    "table": 8
    },
    "skipped": 0
   },
@@ -53,101 +57,129 @@
    "homes": 2,
    "episodes": 40,
    "moved_share": 0.5,
+   "distractor_near_old": 2,
    "distractors": {
     "1": 18,
     "2": 10,
     "3": 12
    },
    "target_furniture": {
-    "bed": 7,
+    "bed": 5,
     "bench": 2,
-    "cabinet": 1,
-    "chest_of_drawers": 3,
-    "couch": 6,
-    "counter": 9,
-    "stand": 7,
-    "table": 5
+    "chest_of_drawers": 4,
+    "couch": 4,
+    "counter": 10,
+    "stand": 9,
+    "table": 6
    },
    "skipped": 0
   }
  },
  "homes": {
   "104348082_171512994": {
+   "doors_removed": 2,
+   "scene_glasses_removed": 0,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 223,
+   "attempts": 255,
    "placed": 71,
-   "no_spot": 27,
-   "blocked": 3,
-   "unseen": 118,
-   "move_rejected": 4,
+   "no_spot": 37,
+   "blocked": 0,
+   "blocked_corner": 8,
+   "unseen": 133,
+   "move_rejected": 6,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "obstacle": 1157,
+    "off_surface": 1096,
+    "edge": 22,
+    "recess": 31
+   },
    "split": "train",
    "first_index": 0,
-   "seconds": 40.1,
+   "seconds": 38.9,
    "target_furniture": {
-    "bed": 10,
-    "chest_of_drawers": 3,
-    "couch": 1,
-    "counter": 3,
+    "bed": 9,
+    "chest_of_drawers": 6,
+    "counter": 2,
     "table": 3
    },
    "moved_to_furniture": {
     "bed": 2,
-    "chest_of_drawers": 3,
+    "chest_of_drawers": 1,
     "couch": 1,
     "counter": 3,
-    "table": 1
+    "table": 3
    },
-   "placement_success": 0.318
+   "placement_success": 0.278
   },
   "104862660_172226844": {
+   "doors_removed": 1,
+   "scene_glasses_removed": 1,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 130,
+   "attempts": 131,
    "placed": 72,
-   "no_spot": 14,
-   "blocked": 13,
-   "unseen": 30,
-   "move_rejected": 1,
+   "no_spot": 20,
+   "blocked": 2,
+   "blocked_corner": 13,
+   "unseen": 21,
+   "move_rejected": 3,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 952,
+    "recess": 196,
+    "obstacle": 580,
+    "edge": 11
+   },
    "split": "train",
    "first_index": 100,
-   "seconds": 46.6,
+   "seconds": 47.6,
    "target_furniture": {
     "cabinet": 6,
     "chest_of_drawers": 4,
     "couch": 4,
-    "stand": 6
+    "stand": 5,
+    "table": 1
    },
    "moved_to_furniture": {
-    "bed": 3,
-    "cabinet": 3,
-    "couch": 2,
-    "table": 2
+    "bed": 1,
+    "cabinet": 4,
+    "chest_of_drawers": 1,
+    "stand": 1,
+    "table": 3
    },
-   "placement_success": 0.554
+   "placement_success": 0.55
   },
   "107734119_175999935": {
+   "doors_removed": 5,
+   "scene_glasses_removed": 0,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 108,
+   "attempts": 107,
    "placed": 79,
-   "no_spot": 3,
-   "blocked": 10,
-   "unseen": 9,
-   "move_rejected": 7,
+   "no_spot": 4,
+   "blocked": 9,
+   "blocked_corner": 1,
+   "unseen": 8,
+   "move_rejected": 6,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 298,
+    "edge": 4,
+    "obstacle": 179,
+    "recess": 13
+   },
    "split": "train",
    "first_index": 200,
-   "seconds": 45.0,
+   "seconds": 46.6,
    "target_furniture": {
-    "cabinet": 11,
+    "cabinet": 10,
     "couch": 2,
-    "counter": 7
+    "counter": 8
    },
    "moved_to_furniture": {
     "cabinet": 5,
@@ -155,50 +187,68 @@
     "counter": 1,
     "table": 2
    },
-   "placement_success": 0.731
+   "placement_success": 0.738
   },
   "102816216": {
-   "episodes": 20,
-   "skipped": 1,
-   "attempts": 221,
-   "placed": 74,
-   "no_spot": 29,
-   "blocked": 24,
-   "unseen": 89,
-   "move_rejected": 5,
-   "hidden_later": 0,
-   "start_failed": 0,
-   "split": "train",
-   "first_index": 300,
-   "seconds": 45.2,
-   "target_furniture": {
-    "cabinet": 10,
-    "table": 10
-   },
-   "moved_to_furniture": {
-    "cabinet": 3,
-    "counter": 1,
-    "table": 6
-   },
-   "placement_success": 0.335
-  },
-  "108294573_176710113": {
+   "doors_removed": 3,
+   "scene_glasses_removed": 0,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 127,
+   "attempts": 199,
+   "placed": 71,
+   "no_spot": 44,
+   "blocked": 0,
+   "blocked_corner": 3,
+   "unseen": 81,
+   "move_rejected": 0,
+   "hidden_later": 0,
+   "start_failed": 0,
+   "spot_rejected": {
+    "obstacle": 961,
+    "off_surface": 1586,
+    "recess": 311,
+    "edge": 6
+   },
+   "split": "train",
+   "first_index": 300,
+   "seconds": 43.4,
+   "target_furniture": {
+    "cabinet": 7,
+    "table": 13
+   },
+   "moved_to_furniture": {
+    "cabinet": 6,
+    "table": 4
+   },
+   "placement_success": 0.357
+  },
+  "108294573_176710113": {
+   "doors_removed": 1,
+   "scene_glasses_removed": 0,
+   "episodes": 20,
+   "skipped": 0,
+   "attempts": 125,
    "placed": 69,
-   "no_spot": 9,
-   "blocked": 13,
-   "unseen": 35,
+   "no_spot": 23,
+   "blocked": 0,
+   "blocked_corner": 5,
+   "unseen": 27,
    "move_rejected": 1,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 698,
+    "obstacle": 570,
+    "recess": 175,
+    "edge": 9
+   },
    "split": "train",
    "first_index": 400,
-   "seconds": 48.9,
+   "seconds": 49.0,
    "target_furniture": {
+    "bed": 1,
     "bench": 1,
-    "cabinet": 8,
+    "cabinet": 7,
     "chest_of_drawers": 1,
     "couch": 2,
     "counter": 3,
@@ -206,166 +256,220 @@
    },
    "moved_to_furniture": {
     "bed": 1,
-    "cabinet": 1,
-    "stand": 2,
-    "table": 6
-   },
-   "placement_success": 0.543
-  },
-  "107733912_175999623": {
-   "episodes": 20,
-   "skipped": 0,
-   "attempts": 145,
-   "placed": 68,
-   "no_spot": 42,
-   "blocked": 2,
-   "unseen": 28,
-   "move_rejected": 5,
-   "hidden_later": 0,
-   "start_failed": 0,
-   "split": "train",
-   "first_index": 500,
-   "seconds": 49.6,
-   "target_furniture": {
-    "bench": 1,
-    "couch": 7,
-    "counter": 7,
-    "table": 5
-   },
-   "moved_to_furniture": {
-    "bench": 1,
-    "cabinet": 1,
-    "couch": 4,
-    "counter": 2,
+    "cabinet": 4,
+    "stand": 3,
     "table": 2
    },
-   "placement_success": 0.469
+   "placement_success": 0.552
   },
-  "105515184_173104128": {
+  "107733912_175999623": {
+   "doors_removed": 3,
+   "scene_glasses_removed": 0,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 109,
-   "placed": 71,
-   "no_spot": 2,
-   "blocked": 14,
-   "unseen": 18,
+   "attempts": 148,
+   "placed": 68,
+   "no_spot": 49,
+   "blocked": 0,
+   "blocked_corner": 2,
+   "unseen": 25,
    "move_rejected": 4,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 1233,
+    "obstacle": 1658,
+    "recess": 42,
+    "edge": 25
+   },
+   "split": "train",
+   "first_index": 500,
+   "seconds": 45.4,
+   "target_furniture": {
+    "bed": 1,
+    "couch": 6,
+    "counter": 8,
+    "table": 5
+   },
+   "moved_to_furniture": {
+    "bench": 1,
+    "cabinet": 1,
+    "couch": 3,
+    "counter": 3,
+    "stand": 1,
+    "table": 1
+   },
+   "placement_success": 0.459
+  },
+  "105515184_173104128": {
+   "doors_removed": 2,
+   "scene_glasses_removed": 0,
+   "episodes": 20,
+   "skipped": 0,
+   "attempts": 110,
+   "placed": 71,
+   "no_spot": 1,
+   "blocked": 0,
+   "blocked_corner": 3,
+   "unseen": 30,
+   "move_rejected": 5,
+   "hidden_later": 0,
+   "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 287,
+    "recess": 55,
+    "obstacle": 80,
+    "edge": 5
+   },
    "split": "val",
    "first_index": 600,
-   "seconds": 47.8,
+   "seconds": 51.5,
    "target_furniture": {
-    "bed": 4,
-    "cabinet": 3,
+    "bed": 3,
+    "cabinet": 2,
     "chest_of_drawers": 2,
-    "couch": 7,
+    "couch": 9,
     "counter": 1,
     "table": 3
    },
    "moved_to_furniture": {
-    "bed": 3,
+    "bed": 1,
+    "cabinet": 2,
     "chest_of_drawers": 1,
     "couch": 2,
     "counter": 2,
     "table": 2
    },
-   "placement_success": 0.651
+   "placement_success": 0.645
   },
   "108736737_177263406": {
+   "doors_removed": 1,
+   "scene_glasses_removed": 2,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 126,
+   "attempts": 117,
    "placed": 69,
-   "no_spot": 20,
-   "blocked": 23,
-   "unseen": 9,
-   "move_rejected": 5,
+   "no_spot": 28,
+   "blocked": 0,
+   "blocked_corner": 5,
+   "unseen": 13,
+   "move_rejected": 2,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "obstacle": 772,
+    "off_surface": 1094,
+    "recess": 142
+   },
    "split": "val",
    "first_index": 700,
-   "seconds": 41.8,
+   "seconds": 46.5,
    "target_furniture": {
     "bed": 1,
-    "cabinet": 10,
+    "cabinet": 6,
     "couch": 2,
     "counter": 2,
-    "stand": 1,
-    "table": 4
-   },
-   "moved_to_furniture": {
-    "bed": 2,
-    "cabinet": 3,
-    "couch": 1,
-    "stand": 1,
-    "table": 3
-   },
-   "placement_success": 0.548
-  },
-  "102817200": {
-   "episodes": 20,
-   "skipped": 0,
-   "attempts": 110,
-   "placed": 66,
-   "no_spot": 24,
-   "blocked": 1,
-   "unseen": 13,
-   "move_rejected": 6,
-   "hidden_later": 0,
-   "start_failed": 0,
-   "split": "test",
-   "first_index": 800,
-   "seconds": 65.5,
-   "target_furniture": {
-    "bed": 1,
-    "bench": 2,
-    "cabinet": 1,
-    "couch": 2,
-    "counter": 3,
-    "stand": 6,
+    "stand": 4,
     "table": 5
    },
    "moved_to_furniture": {
-    "couch": 3,
-    "counter": 2,
+    "bed": 1,
+    "cabinet": 4,
+    "chest_of_drawers": 1,
+    "couch": 1,
     "stand": 2,
-    "table": 3
+    "table": 1
    },
-   "placement_success": 0.6
+   "placement_success": 0.59
   },
-  "102816756": {
+  "102817200": {
+   "doors_removed": 2,
+   "scene_glasses_removed": 0,
    "episodes": 20,
    "skipped": 0,
-   "attempts": 121,
-   "placed": 68,
-   "no_spot": 11,
-   "blocked": 11,
-   "unseen": 30,
-   "move_rejected": 1,
+   "attempts": 128,
+   "placed": 66,
+   "no_spot": 38,
+   "blocked": 0,
+   "blocked_corner": 12,
+   "unseen": 4,
+   "move_rejected": 8,
    "hidden_later": 0,
    "start_failed": 0,
+   "spot_rejected": {
+    "off_surface": 1380,
+    "obstacle": 798,
+    "edge": 35,
+    "recess": 330
+   },
    "split": "test",
-   "first_index": 900,
-   "seconds": 52.2,
+   "first_index": 800,
+   "seconds": 69.2,
    "target_furniture": {
-    "bed": 6,
-    "chest_of_drawers": 3,
-    "couch": 4,
-    "counter": 6,
-    "stand": 1
+    "bed": 1,
+    "bench": 2,
+    "couch": 1,
+    "counter": 3,
+    "stand": 7,
+    "table": 6
    },
    "moved_to_furniture": {
-    "bed": 2,
-    "chest_of_drawers": 1,
-    "couch": 2,
-    "counter": 1,
+    "bed": 1,
+    "counter": 2,
+    "stand": 3,
     "table": 4
    },
-   "placement_success": 0.562
+   "placement_success": 0.516
+  },
+  "102816756": {
+   "doors_removed": 3,
+   "scene_glasses_removed": 0,
+   "episodes": 20,
+   "skipped": 0,
+   "attempts": 116,
+   "placed": 68,
+   "no_spot": 12,
+   "blocked": 0,
+   "blocked_corner": 12,
+   "unseen": 22,
+   "move_rejected": 2,
+   "hidden_later": 0,
+   "start_failed": 0,
+   "spot_rejected": {
+    "obstacle": 429,
+    "off_surface": 560,
+    "recess": 120,
+    "edge": 4
+   },
+   "split": "test",
+   "first_index": 900,
+   "seconds": 49.8,
+   "target_furniture": {
+    "bed": 4,
+    "chest_of_drawers": 4,
+    "couch": 3,
+    "counter": 7,
+    "stand": 2
+   },
+   "moved_to_furniture": {
+    "bed": 4,
+    "cabinet": 1,
+    "chest_of_drawers": 1,
+    "counter": 3,
+    "table": 1
+   },
+   "placement_success": 0.586
   }
+ },
+ "rejected_total": {
+  "blocked_centre": 11,
+  "blocked_corner_only": 64,
+  "edge": 121,
+  "obstacle": 7184,
+  "off_surface": 9184,
+  "recess": 1415
  },
  "low_yield_homes": [],
  "example_episode": "104348082_171512994_0001",
- "run_seconds": 482.7
+ "run_seconds": 487.9
 }

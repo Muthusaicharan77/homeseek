@@ -1,0 +1,12 @@
+{
+ "hssd_revision": "4369cb9876214c7fbebcf552eb532380e4d287e4",
+ "catalog": "data/glasses/catalog.json",
+ "catalog_sha256": "dd305a01e84b7b6aea09c5ce7ccb8f3aae943b0dc7a12bbb26048216baaa6d82",
+ "generator_commit": "7032b850a6306044a497227f922a1e5ec82775b2",
+ "seed": 2,
+ "open_doors": true,
+ "remove_scene_glasses": true,
+ "position": "bottom centre of the model's mesh box, world frame (REP-103, z up), metres",
+ "distractor_near_old_m": 1.0,
+ "episodes": 200
+}
