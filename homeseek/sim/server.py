@@ -121,7 +121,12 @@ class SimSession:
             self._remove_objects()
             raise
         self.episode = e
-        kind, obs, arrays = self._observe(self.pose, collided=False)
+        try:
+            kind, obs, arrays = self._observe(self.pose, collided=False)
+        except Exception:
+            self.episode = None
+            self._remove_objects()
+            raise
         obs["goal"] = [*(float(c) for c in self.goal[0][:2]), float(self.goal[1])]
         obs["start_geodesic"] = _finite(self.start_geodesic)
         return kind, obs, arrays

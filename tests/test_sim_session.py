@@ -247,3 +247,20 @@ def test_requests_that_cannot_be_served_answer_with_an_error(session):
     kind, meta, _ = ask(session, "info")
     assert kind == "info" and meta["episode_id"] == "s_0001" and meta["dt"] == 0.1
     assert ask(session, "close")[0] == "close"
+
+
+def test_a_reset_that_fails_at_the_first_frame_leaves_nothing_behind(session):
+    reset(session)
+    home, render = session.home, session.home.render
+
+    def broken(pose):  # the views of the target work, the first frame of the episode does not
+        if session.episode is not None:
+            raise RuntimeError("render failed")
+        return render(pose)
+
+    home.render = broken
+    assert reset(session, "s_0002")[0] == "error"
+    assert not home.objects
+    assert ask(session, "step", v=0.0, w=0.0)[0] == "error"
+    home.render = render
+    assert reset(session, "s_0002")[0] == "obs" and len(home.objects) == 2

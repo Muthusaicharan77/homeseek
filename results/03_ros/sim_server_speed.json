@@ -1,0 +1,14 @@
+{
+ "episode_id": "105515184_173104128_0601",
+ "steps": 500,
+ "collided_steps": 29,
+ "steps_per_second": 21.3,
+ "step_ms": {
+  "median": 46.04,
+  "p95": 57.39,
+  "max": 59.72
+ },
+ "real_time_factor": 2.13,
+ "first_reset_s": 9.86,
+ "python": "3.9.23"
+}

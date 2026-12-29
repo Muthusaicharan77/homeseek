@@ -501,3 +501,8 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   holds the robot, as slipping wheels would.
 - `collided`: the navmesh step ended more than 1 cm from where the motion aimed. Below 0.1 m/s a
   step is shorter than that, so creeping into a wall is not reported.
+- The move check looks at one point, the bottom centre of the new place. A pair whose centre is
+  just outside the image edge could show a few pixels there when it arrives.
+- Speed on the laptop, 500 steps over ZeroMQ with rendering
+  (`results/03_ros/sim_server_speed.json`): 21.3 steps/s, median 46 ms and p95 57 ms per step,
+  2.13 times real time; the first reset (home load included) took 9.9 s.
