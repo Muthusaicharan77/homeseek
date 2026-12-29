@@ -210,7 +210,8 @@ the environment when it is set, so the same code downloads HSSD on the laptop.
   height range is measured from the ground floor (world z = 0), so furniture upstairs gets no
   glasses.
 - A placement needs the footprint's centre and four corners over one piece of furniture within
-  2 cm of the same height. It does not check the points between them.
+  2 cm of the same height. It does not check the points between them. Superseded in the final
+  review fixes (2026-12-29, below): the 3 x 3 grid with the edge midpoints, and no recess.
 - Obstacles are axis-aligned boxes. The glasses are tested as a box 6 cm high; a box that ends
   within 5 mm of the surface is taken to be the surface itself and ignored, so a table's own box
   does not forbid its top.
@@ -407,3 +408,16 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
 - Laptop CPU and T4 agree on the 20-view sample of each detector: every view has the same
   number of boxes over the threshold, with scores within 0.01. The T4 ran torch 2.11.0 (Kaggle's), the laptop 2.15.0; both
   transformers 5.27.1.
+
+## 2026-12-29: final review fixes (plan 2)
+
+- Placement (`homeseek.placement.sample_placement`): the footprint's 3 x 3 grid (corners, edge
+  midpoints, centre) must lie over the furniture's support triangles within 2 cm of the spot's
+  height, instead of the corners and centre alone. A spot is in a recess, and rejected, if the
+  same furniture's support surface rises more than 3 cm above it within 15 cm around the
+  footprint (a 9 x 9 grid over the grown footprint): a counter's support mesh holds the floor of
+  its sink basin, and glasses were placed in basins (reviewer's figure, row 1 column 4 of
+  `results/02_glasses/detection/examples.png`). The reach is 15 cm, not the reviewer's 10 cm, so
+  that a pair in the middle of a 30 cm basin still sees its rim. `blocked_above` also tests the
+  footprint's corners, not only its centre. Rejections per reason are counted
+  (`spot_rejected`, `blocked_corner` in `results/02_glasses/episodes_summary.json`).

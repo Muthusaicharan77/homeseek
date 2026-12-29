@@ -25,6 +25,16 @@ MIN_NORMAL_Z = 0.9
 LEVEL_TOL = 0.02  # m: the whole footprint lies within this of the sampled height
 SUPPORT_TOL = 0.005  # m: something ending this close to a surface is the surface, not above it
 GLASSES_HEIGHT = 0.06  # m: height of the box tested against obstacles
+# A spot is in a recess (a sink basin inside a counter's support mesh) if the same surface rises
+# more than RECESS_RISE above it within RECESS_REACH of its footprint.
+RECESS_RISE = 0.03  # m
+RECESS_REACH = 0.15  # m
+RECESS_GRID = 9  # points per side of the grid over the footprint grown by RECESS_REACH
+# Footprint points that must lie over the surface: the 3 x 3 grid of corners, edge midpoints and
+# centre. The first five (centre, corners) are tested first, so that the edge midpoints' own
+# rejections can be counted.
+FOOTPRINT_GRID = np.array([(0, 0), (-1, -1), (1, -1), (1, 1), (-1, 1),
+                           (0, -1), (1, 0), (0, 1), (-1, 0)], dtype=float)
 # HSSD main_category values a pair of glasses may lie on (plan 2, Global Constraints)
 ALLOWED_CATEGORIES = frozenset({"table", "chest_of_drawers", "couch", "bed", "counter", "stand",
                                 "sink", "cabinet", "bench"})
@@ -176,6 +186,18 @@ def _hits(corners: np.ndarray, z: float, obstacles: Sequence, clearance: float) 
     return False
 
 
+def _footprint_points(position: np.ndarray, yaw: float, half: np.ndarray,
+                      offsets: np.ndarray) -> np.ndarray:
+    """World xy of footprint offsets (in half-sizes) at yaw 0, turned by yaw."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    return position[:2] + (offsets * half) @ np.array([[c, s], [-s, c]])
+
+
+def _count(counts: dict | None, key: str) -> None:
+    if counts is not None:
+        counts[key] = counts.get(key, 0) + 1
+
+
 def sample_placement(
     surfaces: list,
     footprint_xy: tuple[float, float],
@@ -183,13 +205,18 @@ def sample_placement(
     obstacles: Sequence[np.ndarray] = (),
     clearance: float = 0.03,
     max_tries: int = 200,
+    counts: dict | None = None,
 ) -> tuple[int, np.ndarray, float] | None:
     """(surface index, position (3,), yaw) for a footprint lying on one surface, or None.
 
-    ``footprint_xy`` is the size along world x and y at yaw 0. The centre and all four corners
-    must be over the surface's triangles at the same height, and the footprint must stay clear
-    of the obstacles, each a (2, 3) array of world min and max. ``rng`` is anything with
-    ``random()`` returning [0, 1): ``random.Random`` or a numpy Generator.
+    ``footprint_xy`` is the size along world x and y at yaw 0. The 3 x 3 grid of the footprint
+    (corners, edge midpoints, centre) must be over the surface's triangles at the same height;
+    the same surface must not rise more than RECESS_RISE above the spot within RECESS_REACH of
+    the footprint (a sink basin in a counter); and the footprint must stay clear of the
+    obstacles, each a (2, 3) array of world min and max. ``rng`` is anything with ``random()``
+    returning [0, 1): ``random.Random`` or a numpy Generator. ``counts``, if given, adds up the
+    rejected tries by reason: "off_surface" (centre or a corner), "edge" (an edge midpoint),
+    "recess", "obstacle".
     """
     if not surfaces:
         return None
@@ -199,33 +226,50 @@ def sample_placement(
     if len(cumulative) == 0 or cumulative[-1] <= 0:
         return None
     half = np.asarray(footprint_xy, dtype=float) / 2
-    offsets = half * np.array([(0, 0), (-1, -1), (1, -1), (1, 1), (-1, 1)])
+    g = np.linspace(-1.0, 1.0, RECESS_GRID)
+    around = np.array([(a, b) for a in g for b in g]) * (half + RECESS_REACH) / half
     for _ in range(max_tries):
         k = int(np.searchsorted(cumulative, rng.random() * cumulative[-1], side="right"))
         k = min(k, len(tri) - 1)
         r1, r2 = math.sqrt(rng.random()), rng.random()
         position = np.array([1 - r1, r1 * (1 - r2), r1 * r2]) @ tri[k]
         yaw = (2 * rng.random() - 1) * math.pi
-        c, s = math.cos(yaw), math.sin(yaw)
-        points = position[:2] + offsets @ np.array([[c, s], [-s, c]])
-        index = int(owner[k])
-        heights = _heights_at(surfaces[index].triangles, points)
-        if not (np.abs(heights - position[2]) <= LEVEL_TOL).any(axis=1).all():
+        points = _footprint_points(position, yaw, half, FOOTPRINT_GRID)
+        own = surfaces[int(owner[k])].triangles
+        level = (np.abs(_heights_at(own, points) - position[2]) <= LEVEL_TOL).any(axis=1)
+        if not level[:5].all():
+            _count(counts, "off_surface")
             continue
-        if _hits(points[1:], float(position[2]), obstacles, clearance):
+        if not level.all():
+            _count(counts, "edge")
             continue
-        return index, position, yaw
+        rise = _heights_at(own, _footprint_points(position, yaw, half, around)) - position[2]
+        if (rise > RECESS_RISE).any():
+            _count(counts, "recess")
+            continue
+        if _hits(points[1:5], float(position[2]), obstacles, clearance):
+            _count(counts, "obstacle")
+            continue
+        return int(owner[k]), position, yaw
     return None
 
 
-def blocked_above(position: Any, surfaces_all: list, margin: float = 0.25) -> bool:
+def blocked_above(position: Any, surfaces_all: list, margin: float = 0.25,
+                  footprint_xy: tuple[float, float] | None = None, yaw: float = 0.0) -> bool:
     """Whether a support surface lies over the position, higher by at most ``margin``.
 
-    Pass the surfaces of all furniture at all heights; this rejects shelves inside cabinets.
+    With ``footprint_xy`` (and the pair's ``yaw``) the footprint's four corners are tested as
+    well as the centre. Pass the surfaces of all furniture at all heights; this rejects shelves
+    inside cabinets.
     """
     p = np.asarray(position, dtype=float)
+    points = p[None]
+    if footprint_xy is not None:
+        half = np.asarray(footprint_xy, dtype=float) / 2
+        corners = _footprint_points(p, yaw, half, FOOTPRINT_GRID[:5])
+        points = np.column_stack([corners, np.full(len(corners), p[2])])
     for surface in surfaces_all:
-        above = _heights_at(surface.triangles, p[None]) - p[2]
+        above = _heights_at(surface.triangles, points) - p[2]
         if ((above > SUPPORT_TOL) & (above <= margin)).any():
             return True
     return False

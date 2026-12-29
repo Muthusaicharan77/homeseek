@@ -123,6 +123,71 @@ def test_blocked_above():
     assert not blocked_above(p, [])
 
 
+def merged(*rects, instance=0, category="counter"):
+    return Surface(instance, category, np.concatenate([r.triangles for r in rects]))
+
+
+def basin_counter(rim=0.9, floor=0.75):
+    """A 1 m x 0.5 m counter top at ``rim`` around a 0.30 m x 0.30 m basin floor at ``floor``:
+    HSSD's support mesh of a counter with a sink holds both (sink basin in docs/problems.md)."""
+    return merged(rect(0.35, 0.65, 0.1, 0.4, floor),
+                  rect(0, 0.35, 0, 0.5, rim), rect(0.65, 1, 0, 0.5, rim),
+                  rect(0.35, 0.65, 0, 0.1, rim), rect(0.35, 0.65, 0.4, 0.5, rim))
+
+
+def test_glasses_never_lie_in_a_basin():
+    basin_only = merged(rect(0.35, 0.65, 0.1, 0.4, 0.75))
+    assert all(s is not None for s in samples([basin_only], n=20))  # it fits on its own
+    counts: dict = {}
+    got = samples([basin_counter()], n=300, counts=counts)
+    assert all(s is not None for s in got)
+    assert all(p[2] == pytest.approx(0.9) for _, p, _ in got)
+    assert counts["recess"] > 0
+
+
+def test_a_lower_level_next_to_the_spot_is_no_recess():
+    # a counter top at 0.9 m next to its own basin floor 15 cm lower: spots on the top stay
+    got = samples([basin_counter()], n=100)
+    xs = [p[0] for _, p, _ in got]
+    assert min(xs) < 0.3 and max(xs) > 0.7  # spots right up to the basin on both sides
+
+
+def grid(position, yaw, footprint=FOOTPRINT):
+    """The 3 x 3 points of the footprint: corners, edge midpoints and centre."""
+    c, s = math.cos(yaw), math.sin(yaw)
+    R = np.array([[c, -s], [s, c]])
+    half = np.array(footprint) / 2
+    return np.array([position[:2] + R @ (half * (i, j)) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+
+
+def test_edge_midpoints_are_over_the_surface_too():
+    # a table with a 4 cm hole in its middle: corners and centre can miss the hole while an
+    # edge midpoint lies over it
+    hole = (0.48, 0.52, 0.23, 0.27)
+    table_with_hole = merged(rect(0, 0.48, 0, 0.5, 0.75), rect(0.52, 1, 0, 0.5, 0.75),
+                             rect(0.48, 0.52, 0, 0.23, 0.75), rect(0.48, 0.52, 0.27, 0.5, 0.75),
+                             category="table")
+    counts: dict = {}
+    got = samples([table_with_hole], n=1000, counts=counts)
+    assert counts["edge"] > 0
+    for _, p, yaw in got:
+        g = grid(p, yaw)
+        inside = ((g[:, 0] > hole[0]) & (g[:, 0] < hole[1]) & (g[:, 1] > hole[2])
+                  & (g[:, 1] < hole[3]))
+        assert not inside.any()
+
+
+def test_blocked_above_checks_the_footprint_corners():
+    p = np.array([0.5, 0.25, 0.75])
+    corner_shelf = rect(0.55, 0.7, 0.3, 0.5, 0.95, instance=1)  # over one corner only
+    assert not blocked_above(p, [table(), corner_shelf])
+    assert blocked_above(p, [table(), corner_shelf], footprint_xy=FOOTPRINT)
+    # turned by 90 degrees the corner is at (0.575, 0.32): still under the shelf
+    assert blocked_above(p, [table(), corner_shelf], footprint_xy=FOOTPRINT, yaw=math.pi / 2)
+    assert not blocked_above(p, [table(), rect(0.7, 0.9, 0.3, 0.5, 0.95, instance=1)],
+                             footprint_xy=FOOTPRINT)
+
+
 # Habitat frame (y up): a rectangle 1 m along x and 0.5 m along z whose normal is +y.
 def hab_rect(y):
     verts = [(-0.5, y, -0.25), (-0.5, y, 0.25), (0.5, y, 0.25), (0.5, y, -0.25)]
