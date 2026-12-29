@@ -8,6 +8,7 @@ from homeseek.geometry import (
     Intrinsics,
     backproject,
     cam_to_world,
+    camera_pose_matrix,
     pose2d_to_matrix,
     world_to_robot_xy,
 )
@@ -162,3 +163,19 @@ def test_backproject_accepts_a_trailing_channel_of_one():
 def test_backproject_rejects_other_shapes(shape):
     with pytest.raises(ValueError, match=r"shape \(" + ", ".join(map(str, shape))):
         backproject(np.ones(shape, np.float32), Intrinsics.from_hfov(90, 5, 5), max_range=5.0)
+
+
+def test_camera_pose_matrix_looks_down_from_the_camera_height():
+    T = camera_pose_matrix(Pose2D(0.0, 0.0, 0.0), height=1.25, pitch_deg=-20.0, floor_z=0.5)
+    c, s = np.cos(np.radians(20.0)), np.sin(np.radians(20.0))
+    np.testing.assert_allclose(T[:3, 0], [0, -1, 0], atol=1e-12)  # image right: world -y
+    np.testing.assert_allclose(T[:3, 1], [-s, 0, -c], atol=1e-12)  # image down
+    np.testing.assert_allclose(T[:3, 2], [c, 0, -s], atol=1e-12)  # optical axis, 20 deg down
+    np.testing.assert_allclose(T[:3, 3], [0, 0, 1.75], atol=1e-12)
+    np.testing.assert_array_equal(T[3], [0, 0, 0, 1])
+
+
+def test_camera_pose_matrix_turns_with_the_yaw():
+    T = camera_pose_matrix(Pose2D(1.0, 2.0, np.pi / 2), height=1.25, pitch_deg=0.0)
+    np.testing.assert_allclose(T[:3, 2], [0, 1, 0], atol=1e-12)
+    np.testing.assert_allclose(T[:3, 3], [1.0, 2.0, 1.25], atol=1e-12)

@@ -23,6 +23,7 @@ import numpy as np
 from homeseek.catalog import GlassesModel, model_path
 from homeseek.episode import Pose2D
 from homeseek.geometry import (
+    camera_pose_matrix,
     habitat_quat_to_yaw,
     habitat_to_world,
     world_to_habitat,
@@ -295,16 +296,8 @@ class Home:
     def camera_matrix(self, pose: Pose2D) -> np.ndarray:
         """4x4 camera-to-world transform of ``render(pose)``, optical frame (x right, y down,
         z forward), with the camera's height and pitch."""
-        pitch = math.radians(self.camera.pitch_deg)
-        c, s = math.cos(pose.yaw), math.sin(pose.yaw)
-        yaw = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
-        forward = np.array([math.cos(pitch), 0.0, math.sin(pitch)])  # robot frame
-        up = np.array([-math.sin(pitch), 0.0, math.cos(pitch)])
-        right = np.array([0.0, -1.0, 0.0])
-        T = np.eye(4)
-        T[:3, :3] = yaw @ np.stack([right, -up, forward], axis=1)
-        T[:3, 3] = (pose.x, pose.y, self._floor(pose) + self.camera.height)
-        return T
+        return camera_pose_matrix(pose, self.camera.height, self.camera.pitch_deg,
+                                  self._floor(pose))
 
     def render(self, pose: Pose2D, floor_z: float | None = None) -> dict[str, np.ndarray]:
         """RGB (H, W, 3) uint8, depth (H, W) float32 metres, semantic (H, W) int32 from a robot

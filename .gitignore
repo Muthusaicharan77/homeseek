@@ -33,6 +33,9 @@ kaggle.json
 __pycache__/
 *.egg-info/
 build/
+ros/build/
+ros/install/
+ros/log/
 .pytest_cache/
 .ruff_cache/
 .superpowers/

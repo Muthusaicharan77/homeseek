@@ -1,0 +1,7 @@
+float32[] query_embedding
+string category
+bool exclude_missed
+bool exclude_distractors
+---
+int32[] ids
+float32[] scores

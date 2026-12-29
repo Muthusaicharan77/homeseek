@@ -193,3 +193,42 @@ wait; cat /mnt/work/logs/ros_bridge.log /mnt/work/logs/ros_sub.log | grep METRIC
 
 The laptop numbers say whether development there is comfortable. The go/no-go numbers for
 training still come from the Kaggle T4 run (`scripts/00_feasibility.sh`), because PPO trains there.
+
+## 10. RTAB-Map and the ROS workspace
+
+Added 2026-12-29 for the ROS stack. The messages are compiled with the system compiler (the conda
+environment has none), so `sudo apt install -y build-essential` if `gcc` is missing; colcon picked
+`/usr/bin/cc` and `/usr/bin/c++` (gcc 11.4.0) without `CC`/`CXX` being set.
+
+```bash
+C="-c robostack-jazzy -c conda-forge --override-channels"
+# depth to laser scan into "ros"; setuptools < 80 for colcon --symlink-install
+micromamba install -y -n ros $C ros-jazzy-depthimage-to-laserscan "setuptools<80"
+# RTAB-Map in an environment of its own (robostack-jazzy builds it for Python 3.14 only)
+micromamba create -y -n rtabmap $C ros-jazzy-ros-base ros-jazzy-rtabmap-ros
+micromamba install -y -n rtabmap $C libopenblas   # missing from the package's dependencies
+```
+
+Solver results on 2026-12-29:
+
+| Command | Transaction | Versions |
+|---|---|---|
+| `rtabmap-ros` into `ros` (not used) | "Could not solve for environment specs": every build needs `ros2-distro-mutex` 0.20 or 0.21 and Python 3.14, `ros` has 0.19 and 3.12 | |
+| install into `ros` | 5 packages installed, 1 downgraded | `ros-jazzy-depthimage-to-laserscan` 2.5.1, `setuptools` 84.2.1 to 79.0.1, `ros2-distro-mutex` 0.19.0, Python 3.12.16 |
+| create `rtabmap` | 902 packages | `ros-jazzy-rtabmap-ros` 0.23.13 (build 31), `ros2-rtabmap` 0.23.14, `ros2-distro-mutex` 0.21.0, Python 3.14.10 |
+| `libopenblas` into `rtabmap` | 2 packages, `_openmp_mutex` swapped to the LLVM variant | `libopenblas` 0.3.34 |
+
+The two environments talk over DDS; run RTAB-Map with `micromamba run -n rtabmap ros2 run ...`
+and give both the same `ROS_AUTOMATIC_DISCOVERY_RANGE` and `ROS_DOMAIN_ID`.
+
+Build and test the workspace:
+
+```bash
+cd /mnt/work/homeseek
+source scripts/ros_env.sh                     # env "ros", built workspace, PYTHONPATH
+cd ros && colcon build --symlink-install && cd ..
+source scripts/ros_env.sh                     # again, now that ros/install exists
+ros2 interface show homeseek_msgs/srv/RankInstances     # check: prints the fields
+cd ros && colcon test --packages-select homeseek_ros && colcon test-result --verbose
+cd .. && python -m pytest -q -m ros           # the same tests without colcon
+```

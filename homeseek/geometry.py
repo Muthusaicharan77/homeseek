@@ -71,6 +71,24 @@ def pose2d_to_matrix(p: Pose2D, z: float = 0.0) -> np.ndarray:
     return np.array([[c, -s, 0, p.x], [s, c, 0, p.y], [0, 0, 1, z], [0, 0, 0, 1]], dtype=float)
 
 
+def camera_pose_matrix(
+    pose: Pose2D, height: float, pitch_deg: float, floor_z: float = 0.0
+) -> np.ndarray:
+    """4x4 camera-to-world transform, optical frame (x right, y down, z forward), for a camera
+    ``height`` above the floor at ``floor_z`` over the robot's pose, pitched by ``pitch_deg``
+    (negative looks down)."""
+    pitch = math.radians(pitch_deg)
+    c, s = math.cos(pose.yaw), math.sin(pose.yaw)
+    yaw = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    forward = np.array([math.cos(pitch), 0.0, math.sin(pitch)])  # robot frame
+    up = np.array([-math.sin(pitch), 0.0, math.cos(pitch)])
+    right = np.array([0.0, -1.0, 0.0])
+    T = np.eye(4)
+    T[:3, :3] = yaw @ np.stack([right, -up, forward], axis=1)
+    T[:3, 3] = (pose.x, pose.y, floor_z + height)
+    return T
+
+
 def world_to_robot_xy(p_world: np.ndarray, robot: Pose2D) -> np.ndarray:
     """World points, shape (..., 2) or (..., 3), as (x forward, y left) in the robot frame."""
     T = pose2d_to_matrix(robot)

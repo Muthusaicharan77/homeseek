@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-29",
+  "machine": "development laptop: Ubuntu 22.04, Ryzen 5 3500U, Radeon Vega 8, 5.8 GB RAM",
+  "method": [
+    "rtabmap (rgbd input, nothing published to it; env rtabmap), nav2_bringup bringup_launch.py with its default parameters, use_sim_time and a blank 200x200 map at 0.05 m (env ros), and rviz2 with nav2_default_view.rviz on the laptop's display, run together for 60 s",
+    "a stand-in node published /clock and tf map->odom->base_link->camera so that Nav2 activated; it is not in the total",
+    "RSS from ps, sampled once a second; a component is the sum of its process group; the total is the largest sum of rtabmap, nav2 and rviz2 in one sample. Shared libraries count once per process, so sums are upper bounds",
+    "sim_server_proxy: ru_maxrss of one process in env hab holding a pilot home and rendering 100 views; the sim server itself does not exist yet"
+  ],
+  "seconds": 60,
+  "alive_after_60s": {
+    "stand_in": true,
+    "rtabmap": true,
+    "nav2": true,
+    "rviz2": true
+  },
+  "components": {
+    "stand_in": {
+      "peak_rss_mb": 77.8,
+      "processes": [
+        {
+          "args": "python /mnt/work/tmp/fake_robot.py 600",
+          "peak_rss_mb": 77.8
+        }
+      ]
+    },
+    "rtabmap": {
+      "peak_rss_mb": 229.1,
+      "processes": [
+        {
+          "args": "/mnt/work/mamba/envs/rtabmap/bin/python /mnt/work/mamba/envs/rtabmap/bin/ros2 run rtabmap_slam rtabmap --ros-args -p use_sim_time:=true -p subscribe_depth:=fals",
+          "peak_rss_mb": 28.9
+        },
+        {
+          "args": "/mnt/work/mamba/envs/rtabmap/lib/rtabmap_slam/rtabmap --ros-args -p use_sim_time:=true -p subscribe_depth:=false -p subscribe_rgb:=false -p subscribe_rgbd:=true",
+          "peak_rss_mb": 200.1
+        }
+      ]
+    },
+    "nav2": {
+      "peak_rss_mb": 260.0,
+      "processes": [
+        {
+          "args": "/mnt/work/mamba/envs/ros/bin/python /mnt/work/mamba/envs/ros/bin/ros2 launch nav2_bringup bringup_launch.py map:=/mnt/work/tmp/blank.yaml use_sim_time:=true",
+          "peak_rss_mb": 81.5
+        },
+        {
+          "args": "/mnt/work/mamba/envs/ros/lib/rclcpp_components/component_container_isolated --ros-args --log-level info --ros-args -r __node:=nav2_container --params-file /tmp/",
+          "peak_rss_mb": 178.6
+        }
+      ]
+    },
+    "rviz2": {
+      "peak_rss_mb": 225.1,
+      "processes": [
+        {
+          "args": "rviz2 -d /mnt/work/mamba/envs/ros/share/nav2_bringup/rviz/nav2_default_view.rviz --ros-args -p use_sim_time:=true",
+          "peak_rss_mb": 225.1
+        }
+      ]
+    }
+  },
+  "peak_total_rss_mb": 714.3,
+  "min_mem_available_mb": 3941,
+  "sim_server_proxy": {
+    "scene": "107734119_175999935",
+    "renders": 100,
+    "peak_rss_mb": 416.8
+  },
+  "peak_total_with_sim_mb": 1131.1,
+  "limit_mb": 5000
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<!-- The homeseek robot (docs/spec.md): a differential-drive base of radius 0.25 m, camera 1.25 m
+     above the floor, pitched 20 degrees down. REP-103 frames. The camera must match
+     homeseek.geometry.camera_pose_matrix (test/test_description.py in homeseek_ros). -->
+<robot name="homeseek" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="base_radius" value="0.25"/>
+  <xacro:property name="base_height" value="0.3"/>
+  <xacro:property name="camera_height" value="1.25"/>
+  <!-- about +y: a positive pitch tilts x (forward) down -->
+  <xacro:property name="camera_pitch" value="${radians(20.0)}"/>
+
+  <!-- origin on the floor, under the centre of the base -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 ${base_height / 2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_radius}" length="${base_height}"/></geometry>
+      <material name="grey"><color rgba="0.5 0.5 0.5 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${base_height / 2}" rpy="0 0 0"/>
+      <geometry><cylinder radius="${base_radius}" length="${base_height}"/></geometry>
+    </collision>
+  </link>
+
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0 0 ${camera_height}" rpy="0 ${camera_pitch} 0"/>
+  </joint>
+
+  <!-- optical frames: x right, y down, z forward. Depth is aligned with colour. -->
+  <link name="camera_color_optical_frame"/>
+  <joint name="camera_color_optical_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_color_optical_frame"/>
+    <origin xyz="0 0 0" rpy="${-pi / 2} 0 ${-pi / 2}"/>
+  </joint>
+
+  <link name="camera_depth_optical_frame"/>
+  <joint name="camera_depth_optical_joint" type="fixed">
+    <parent link="camera_color_optical_frame"/>
+    <child link="camera_depth_optical_frame"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

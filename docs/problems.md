@@ -378,3 +378,25 @@ Every problem met while building, with each attempted fix and its result.
   121 for an edge midpoint off the surface and 64 attempts for a surface over a corner
   (`rejected_total` in `results/02_glasses/episodes_summary.json`); every home still gave 20
   episodes. The detection examples figure is from before the fix and still shows the basin.
+
+## 2026-12-29: no RTAB-Map build for the ROS environment
+
+- Problem: `micromamba install -n ros ros-jazzy-rtabmap-ros` could not be solved: every build
+  needs Python 3.14 and a newer `ros2-distro-mutex` than the environment's 0.19.
+- Tried: a separate environment `rtabmap` (`docs/decisions.md`). Its nodes then failed to start,
+  "libopenblas.so.0: cannot open shared object file"; installed `libopenblas` there.
+- Result: fixed; `rtabmap` and `rgbd_sync` run and take images from the `ros` environment.
+
+## 2026-12-29: colcon --symlink-install failed with setuptools 84
+
+- Problem: building `homeseek_ros` stopped with "error: option --editable not recognized": colcon
+  calls `setup.py develop --editable`, which this setuptools no longer has.
+- Tried: `setuptools<80` in env `ros` (79.0.1).
+- Result: fixed.
+
+## 2026-12-29: RViz reports a GLSL link error for its map display
+
+- Problem: during the memory check RViz logged "active samplers with a different type refer to
+  the same texture image unit" for `rviz/glsl120/indexed_8bit_image` (the map shader, Mesa).
+- Tried: nothing yet; the run only measured memory and nobody looked at the window.
+- Result: open. Check that the map is drawn when the RViz view is set up.

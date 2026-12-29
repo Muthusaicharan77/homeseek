@@ -462,3 +462,14 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   are: they were computed on the d7f7d47 episode set (scene eyeglasses still in place, the old
   placement checks). The detector's recall does not depend on which seeds placed the pairs; the
   test is run again once after the author's catalogue check.
+
+## 2026-12-29: RTAB-Map runs in its own environment
+
+- robostack-jazzy builds `rtabmap_ros` only for Python 3.14 (`ros2-distro-mutex` 0.20/0.21); the
+  `ros` environment is Python 3.12 with mutex 0.19 and cannot take it. RTAB-Map goes into a new
+  environment `rtabmap` and talks to the other nodes over DDS; `ros` stays on Python 3.12 as
+  planned. Checked on the laptop: an RGB-D stream published from `ros` came back as a `/map`
+  from `rtabmap`. Cost: a second environment and a launch file that has to start these
+  nodes through `micromamba run -n rtabmap`.
+- Not taken: moving the whole `ros` environment to Python 3.14 (rebuilds everything already
+  checked) and building RTAB-Map from source (the laptop has no sudo for its dependencies).
