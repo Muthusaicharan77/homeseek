@@ -349,3 +349,18 @@ Every problem met while building, with each attempted fix and its result.
   instance index; `removed_instances()` lists what was taken out (doors and the scene's own
   eyeglasses). Callers (`make_episodes`, `contact_sheet`, the sim tests) use the dict.
 - Result: fixed; the sim tests check that no removed instance has a box.
+
+## 2026-12-29: one home has more navmesh with its objects than without (final review)
+
+- Problem: in `results/02_glasses/navmesh_islands.json`, pilot home 107733912_175999623 has a
+  largest island of 211.1 m2 with its objects (doors open) but only 37.9 m2 for the `no_objects`
+  row, which was read as the bare floor plan; in every other home `no_objects` is the larger.
+- Tried: the tool now also gives the median height of the largest island (`largest_z_m`) and
+  the flat scene objects lying on the floor (`floor_objects`: box at most 5 cm high, top below
+  10 cm, over 1 m2). Looked at the home's large flat instances by hand: floor tiles, decking and
+  paving models.
+- Result: explained, not a tool error. In that home most of the floor is scene objects: 11 flat
+  floor objects whose boxes cover 305.5 m2 (boxes overlap, so this is an upper bound), so the
+  stage alone has 37.9 m2 of floor. The largest island with objects lies at 0.12 m, on the
+  ground floor (every home's largest island is between 0.08 and 0.18 m). `no_objects` is the
+  stage alone, not a floor plan; the module docstring now says so.

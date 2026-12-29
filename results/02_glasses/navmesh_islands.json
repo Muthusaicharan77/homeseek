@@ -5,18 +5,25 @@
    "doors_closed": {
     "islands": 4,
     "largest_m2": 22.5,
-    "total_m2": 30.3
+    "total_m2": 30.3,
+    "largest_z_m": 0.15
    },
    "doors_open": {
     "islands": 4,
     "largest_m2": 22.7,
-    "total_m2": 30.7
+    "total_m2": 30.7,
+    "largest_z_m": 0.15
    },
    "doors": 2,
+   "floor_objects": {
+    "count": 5,
+    "box_m2": 41.4
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 66.7,
-    "total_m2": 66.7
+    "total_m2": 66.7,
+    "largest_z_m": 0.2
    }
   },
   "104862660_172226844": {
@@ -24,18 +31,25 @@
    "doors_closed": {
     "islands": 3,
     "largest_m2": 37.5,
-    "total_m2": 41.7
+    "total_m2": 41.7,
+    "largest_z_m": 0.17
    },
    "doors_open": {
     "islands": 3,
     "largest_m2": 37.8,
-    "total_m2": 41.7
+    "total_m2": 41.7,
+    "largest_z_m": 0.17
    },
    "doors": 1,
+   "floor_objects": {
+    "count": 3,
+    "box_m2": 17.4
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 79.1,
-    "total_m2": 79.1
+    "total_m2": 79.1,
+    "largest_z_m": 0.2
    }
   },
   "107734119_175999935": {
@@ -43,18 +57,25 @@
    "doors_closed": {
     "islands": 14,
     "largest_m2": 85.7,
-    "total_m2": 309.0
+    "total_m2": 309.0,
+    "largest_z_m": 0.18
    },
    "doors_open": {
     "islands": 11,
     "largest_m2": 200.7,
-    "total_m2": 311.7
+    "total_m2": 311.7,
+    "largest_z_m": 0.18
    },
    "doors": 5,
+   "floor_objects": {
+    "count": 2,
+    "box_m2": 6.1
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 399.6,
-    "total_m2": 399.6
+    "total_m2": 399.6,
+    "largest_z_m": 0.2
    }
   },
   "102816216": {
@@ -62,18 +83,25 @@
    "doors_closed": {
     "islands": 5,
     "largest_m2": 21.3,
-    "total_m2": 51.3
+    "total_m2": 51.3,
+    "largest_z_m": 0.08
    },
    "doors_open": {
     "islands": 3,
     "largest_m2": 24.7,
-    "total_m2": 53.0
+    "total_m2": 53.0,
+    "largest_z_m": 0.08
    },
    "doors": 3,
+   "floor_objects": {
+    "count": 6,
+    "box_m2": 40.2
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 116.0,
-    "total_m2": 116.0
+    "total_m2": 116.0,
+    "largest_z_m": 0.2
    }
   },
   "108294573_176710113": {
@@ -81,18 +109,25 @@
    "doors_closed": {
     "islands": 2,
     "largest_m2": 36.6,
-    "total_m2": 38.7
+    "total_m2": 38.7,
+    "largest_z_m": 0.16
    },
    "doors_open": {
     "islands": 2,
     "largest_m2": 36.7,
-    "total_m2": 38.8
+    "total_m2": 38.8,
+    "largest_z_m": 0.16
    },
    "doors": 1,
+   "floor_objects": {
+    "count": 9,
+    "box_m2": 53.1
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 83.7,
-    "total_m2": 83.7
+    "total_m2": 83.7,
+    "largest_z_m": 0.2
    }
   },
   "107733912_175999623": {
@@ -100,18 +135,25 @@
    "doors_closed": {
     "islands": 3,
     "largest_m2": 199.9,
-    "total_m2": 211.7
+    "total_m2": 211.7,
+    "largest_z_m": 0.12
    },
    "doors_open": {
     "islands": 2,
     "largest_m2": 211.1,
-    "total_m2": 212.7
+    "total_m2": 212.7,
+    "largest_z_m": 0.12
    },
    "doors": 3,
+   "floor_objects": {
+    "count": 11,
+    "box_m2": 305.5
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 37.9,
-    "total_m2": 37.9
+    "total_m2": 37.9,
+    "largest_z_m": 0.2
    }
   },
   "105515184_173104128": {
@@ -119,18 +161,25 @@
    "doors_closed": {
     "islands": 4,
     "largest_m2": 72.6,
-    "total_m2": 92.2
+    "total_m2": 92.2,
+    "largest_z_m": 0.17
    },
    "doors_open": {
     "islands": 3,
     "largest_m2": 85.8,
-    "total_m2": 92.3
+    "total_m2": 92.3,
+    "largest_z_m": 0.17
    },
    "doors": 2,
+   "floor_objects": {
+    "count": 1,
+    "box_m2": 1.1
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 161.8,
-    "total_m2": 161.8
+    "total_m2": 161.8,
+    "largest_z_m": 0.2
    }
   },
   "108736737_177263406": {
@@ -138,18 +187,25 @@
    "doors_closed": {
     "islands": 3,
     "largest_m2": 81.7,
-    "total_m2": 91.9
+    "total_m2": 91.9,
+    "largest_z_m": 0.18
    },
    "doors_open": {
     "islands": 3,
     "largest_m2": 81.8,
-    "total_m2": 91.9
+    "total_m2": 91.9,
+    "largest_z_m": 0.18
    },
    "doors": 1,
+   "floor_objects": {
+    "count": 3,
+    "box_m2": 20.5
+   },
    "no_objects": {
     "islands": 3,
     "largest_m2": 137.1,
-    "total_m2": 147.8
+    "total_m2": 147.8,
+    "largest_z_m": 0.2
    }
   },
   "102817200": {
@@ -157,18 +213,25 @@
    "doors_closed": {
     "islands": 2,
     "largest_m2": 111.8,
-    "total_m2": 113.8
+    "total_m2": 113.8,
+    "largest_z_m": 0.17
    },
    "doors_open": {
     "islands": 2,
     "largest_m2": 112.5,
-    "total_m2": 114.5
+    "total_m2": 114.5,
+    "largest_z_m": 0.17
    },
    "doors": 2,
+   "floor_objects": {
+    "count": 7,
+    "box_m2": 61.4
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 185.6,
-    "total_m2": 185.6
+    "total_m2": 185.6,
+    "largest_z_m": 0.2
    }
   },
   "102816756": {
@@ -176,18 +239,25 @@
    "doors_closed": {
     "islands": 7,
     "largest_m2": 214.5,
-    "total_m2": 233.4
+    "total_m2": 233.4,
+    "largest_z_m": 0.08
    },
    "doors_open": {
     "islands": 6,
     "largest_m2": 224.6,
-    "total_m2": 233.7
+    "total_m2": 233.7,
+    "largest_z_m": 0.08
    },
    "doors": 3,
+   "floor_objects": {
+    "count": 14,
+    "box_m2": 103.5
+   },
    "no_objects": {
     "islands": 1,
     "largest_m2": 359.8,
-    "total_m2": 359.8
+    "total_m2": 359.8,
+    "largest_z_m": 0.2
    }
   }
  }
