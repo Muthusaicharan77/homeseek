@@ -27,3 +27,7 @@ class MoveTrigger:
             return False
         self.fired = True
         return True
+
+    def retract(self) -> None:
+        """The move could not be made after all: fire again on a later frame that allows it."""
+        self.fired = False

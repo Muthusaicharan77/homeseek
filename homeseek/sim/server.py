@@ -35,7 +35,7 @@ from homeseek.motion import DT, OdomNoise, clip_command, integrate
 from homeseek.move_trigger import MoveTrigger
 from homeseek.planners.base import Command
 from homeseek.sim.home import CameraSpec, add_episode_glasses
-from homeseek.sim.visibility import visible_from
+from homeseek.sim.visibility import move_geodesic, visible_from
 
 LOG = Path("/mnt/work/logs/sim_server.jsonl")
 
@@ -54,7 +54,10 @@ def outcome_meta(episode_id: str, trajectory: list, move_step: int | None,
                  geodesics: tuple) -> dict:
     """The ``outcome`` reply. ``trajectory`` holds [t, x, y, yaw, collided] of the start and of
     every step, so entry k is step k. ``geodesics``: (start to target, old place to new, move
-    pose to new), metres between approach points; None or unreachable becomes null."""
+    pose to new), metres; None or unreachable becomes null. Old place to new is
+    ``move_geodesic``, the minimum over pairs of approach points, as the episode generator
+    measures a move. The shortest path of a moved episode is geodesic_start_to_target +
+    geodesic_old_to_new."""
 
     def dist(xy) -> float:
         return math.hypot(xy[0] - final_pose.x, xy[1] - final_pose.y)
@@ -149,10 +152,15 @@ class SimSession:
         self.start_geodesic = home.geodesic(start, self.goal[0])
         self.new_approach, self.old_to_new = None, None
         if e.move is not None:
+            box = home.box(target)
+            # what the view check looks at: the middle of the pair, not its contact point, which
+            # a surface near the camera's height hides from the depth test (docs/problems.md)
+            self.new_middle = (*e.move.new_position[:2],
+                               e.move.new_position[2] + float(box[1][2] - box[0][2]) / 2)
             home.move(target, e.move.new_position, e.move.new_yaw)
             self.new_approach = view(e.move.new_position)[0]
             home.move(target, e.target.position, e.target.yaw)
-            self.old_to_new = home.geodesic(self.goal[0], self.new_approach)
+            self.old_to_new = move_geodesic(home, e.target.position, e.move.new_position, island)
         self.pose = self.odom = e.start
         self.noise, self.seed = noise, seed
         self.trigger = MoveTrigger()
@@ -172,7 +180,11 @@ class SimSession:
         self.odom = (pose if self.noise is None
                      else integrate(self.odom, *self.noise.apply(cmd.v, cmd.w), DT))
         self.steps += 1
-        return self._observe(pose, collided)
+        try:
+            return self._observe(pose, collided)
+        except Exception:
+            self._end_episode()  # a step without its frame: the trajectory is incomplete
+            raise
 
     def _observe(self, pose: Pose2D, collided: bool) -> tuple:
         """Render the next frame, move the target if it is time, and record the pose."""
@@ -184,12 +196,17 @@ class SimSession:
         if move is not None and self.move_step is None:
             camera = self.home.camera
             K = Intrinsics.from_hfov(camera.hfov, camera.width, camera.height_px)
-            seen = in_view(move.new_position, self.home.camera_matrix(pose), K, frame["depth"])
+            seen = in_view(self.new_middle, self.home.camera_matrix(pose), K, frame["depth"])
             if self.trigger.update(target_px, seen):
                 self.home.move(self.objects[0], move.new_position, move.new_yaw)
-                self.move_step, self.move_pose = self.steps, pose
-                frame = self.home.render(pose)
-                target_px = self._pixels(frame, self.objects[0])
+                moved = self.home.render(pose)
+                if self._pixels(moved, self.objects[0]) == 0:
+                    self.move_step, self.move_pose = self.steps, pose
+                    frame = moved
+                else:  # it would appear on camera: put it back and wait
+                    target = self.episode.target
+                    self.home.move(self.objects[0], target.position, target.yaw)
+                    self.trigger.retract()
         self.frame = frame
         self.trajectory.append([t, *_pose_list(pose), bool(collided)])
         meta = {"t": t, "gt_pose": _pose_list(pose), "odom_pose": _pose_list(self.odom),
@@ -200,7 +217,6 @@ class SimSession:
 
     def _finish(self, meta: dict) -> tuple:
         self._running()
-        self.finished = True
         e = self.episode
         moved = self.move_step is not None
         target_at = e.move.new_position if moved else e.target.position
@@ -209,12 +225,14 @@ class SimSession:
             move_to_new = self.home.geodesic(self.home.snap((self.move_pose.x, self.move_pose.y)),
                                              self.new_approach)
         others = list(zip(e.distractors, self.objects[1:]))
-        return "outcome", outcome_meta(
+        outcome = outcome_meta(
             e.episode_id, self.trajectory, self.move_step, self.move_pose,
             self._pixels(self.frame, self.objects[0]),
             {d.instance_id: self._pixels(self.frame, obj) for d, obj in others},
             self.pose, target_at[:2], {d.instance_id: d.position[:2] for d, _ in others},
-            (self.start_geodesic, self.old_to_new if moved else None, move_to_new)), {}
+            (self.start_geodesic, self.old_to_new if moved else None, move_to_new))
+        self.finished = True
+        return "outcome", outcome, {}
 
     def _info(self, meta: dict) -> tuple:
         return "info", {"episode_id": None if self.episode is None else self.episode.episode_id,
@@ -242,22 +260,25 @@ class SimSession:
         self.objects = []
 
     def _end_episode(self) -> None:
-        """Log the episode that ran (one JSON line) and take its pairs out of the world."""
+        """Log the episode that ran (one JSON line) and take its pairs out of the world, also
+        if the log cannot be written."""
         if self.episode is None:
             return
-        if self.log_path is not None:
-            row = {"episode_id": self.episode.episode_id, "scene_id": self.scene_id,
-                   "odom_noise": self.noise is not None, "seed": self.seed,
-                   "steps": self.steps,
-                   "collided_steps": sum(entry[4] for entry in self.trajectory),
-                   "move_step": self.move_step, "finished": self.finished,
-                   "final_target_px": self._pixels(self.frame, self.objects[0]),
-                   "sim_time_end": round(self.ticks * DT, 6)}
-            self.log_path.parent.mkdir(parents=True, exist_ok=True)
-            with self.log_path.open("a", encoding="utf-8") as log:
-                log.write(json.dumps(row) + "\n")
-        self.episode = None
-        self._remove_objects()
+        try:
+            if self.log_path is not None:
+                row = {"episode_id": self.episode.episode_id, "scene_id": self.scene_id,
+                       "odom_noise": self.noise is not None, "seed": self.seed,
+                       "steps": len(self.trajectory) - 1,
+                       "collided_steps": sum(entry[4] for entry in self.trajectory),
+                       "move_step": self.move_step, "finished": self.finished,
+                       "final_target_px": self._pixels(self.frame, self.objects[0]),
+                       "sim_time_end": round(self.ticks * DT, 6)}
+                self.log_path.parent.mkdir(parents=True, exist_ok=True)
+                with self.log_path.open("a", encoding="utf-8") as log:
+                    log.write(json.dumps(row) + "\n")
+        finally:
+            self.episode = None
+            self._remove_objects()
 
 
 def serve(session: SimSession, bind: str) -> None:

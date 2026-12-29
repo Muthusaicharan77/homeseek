@@ -40,6 +40,10 @@ class FakeHome:
     def remove(self, obj):
         del self.objects[obj]
 
+    def box(self, obj):
+        p = self.objects[obj]
+        return np.array([p - (0.07, 0.07, 0.0), p + (0.07, 0.07, 0.05)])
+
     def semantic_id(self, obj):
         return 10_000 + obj
 
@@ -163,11 +167,10 @@ def test_the_outcome_after_a_move(session):
     assert o["final_distractor_px"] == {"distractor_0": 0}
     assert o["final_target_dist"] == pytest.approx(5.0)  # the target's current place
     assert o["final_distractor_dist"] == {"distractor_0": pytest.approx(4.0)}
-    goal = first["goal"]
     assert o["geodesic_start_to_target"] == first["start_geodesic"]
-    old_to_new, move_to_new = o["geodesic_old_to_new"], o["geodesic_move_to_new"]
-    assert 4.0 <= move_to_new <= 6.0  # from the origin to within 1 m of (-5, 0)
-    assert old_to_new == pytest.approx(move_to_new + math.hypot(*goal[:2]), abs=1.0)
+    assert 4.0 <= o["geodesic_move_to_new"] <= 6.0  # from the origin to within 1 m of (-5, 0)
+    # the nearest approach points of the two places, (0.5, 0) and (-4, 0), as the generator has it
+    assert o["geodesic_old_to_new"] == pytest.approx(4.5)
 
 
 def test_the_outcome_without_a_move(session):
@@ -264,3 +267,71 @@ def test_a_reset_that_fails_at_the_first_frame_leaves_nothing_behind(session):
     assert ask(session, "step", v=0.0, w=0.0)[0] == "error"
     home.render = render
     assert reset(session, "s_0002")[0] == "obs" and len(home.objects) == 2
+
+
+def test_the_view_check_looks_at_the_middle_of_the_pair(session, monkeypatch):
+    seen = []
+    monkeypatch.setattr("homeseek.sim.server.in_view",
+                        lambda point, *_: bool(seen.append(tuple(point))))
+    reset(session)
+    assert seen == [pytest.approx((-5.0, 0.0, 0.825))]
+
+
+def test_a_move_that_would_be_on_camera_is_taken_back(session, monkeypatch):
+    # the depth check is fooled: it never sees the new place, though the camera does
+    monkeypatch.setattr("homeseek.sim.server.in_view", lambda *_: False)
+    near = episode("s_near")  # a new place the fake camera can see (within 2 m), behind
+    near.move.new_position = (-1.5, 0.0, 0.8)
+    session.episodes[near.episode_id] = near
+    reset(session, near.episode_id)
+    obs = [ask(session, "step", v=0.0, w=1.5) for _ in range(21)]  # face the new place
+    obs += [ask(session, "step", v=0.0, w=0.0) for _ in range(20)]
+    home, target = session.home, session.objects[0]
+    original = home.render
+    assert not any(m["moved"] for _, m, _ in obs)
+    assert all((a["semantic"] != home.semantic_id(target)).all() for _, _, a in obs[5:])
+    np.testing.assert_allclose(home.objects[target], (1.5, 0.0, 0.8))  # back where it was
+    assert home.render == original
+    obs = [ask(session, "step", v=0.0, w=1.5) for _ in range(10)]  # look away: now it moves
+    assert obs[-1][1]["moved"] and all(m["target_px"] == 0 for _, m, _ in obs)
+    _, o, _ = ask(session, "finish")
+    assert o["move_step"] > 41
+
+
+def test_a_render_that_fails_in_a_step_ends_the_episode(session, tmp_path):
+    reset(session)
+    ask(session, "step", v=0.1, w=0.0)
+    render = session.home.render
+
+    def broken(pose):
+        raise RuntimeError("render failed")
+
+    session.home.render = broken
+    assert ask(session, "step", v=0.1, w=0.0)[0] == "error"
+    session.home.render = render
+    assert ask(session, "finish")[0] == "error" and not session.home.objects
+    assert ask(session, "step", v=0.0, w=0.0)[0] == "error"
+    row = json.loads((tmp_path / "logs" / "sim.jsonl").read_text())
+    assert row["steps"] == 1 and row["finished"] is False
+    assert reset(session)[0] == "obs"
+
+
+def test_a_log_that_cannot_be_written_does_not_wedge_the_server(session, tmp_path):
+    session.log_path = tmp_path  # a folder
+    reset(session)
+    assert reset(session, "s_0002")[0] == "error"
+    assert reset(session, "s_0002")[0] == "obs" and len(session.home.objects) == 2
+    assert ask(session, "close")[0] == "error"
+    assert ask(session, "close")[0] == "close"
+    session.log_path = None
+
+
+def test_a_finish_that_fails_is_not_logged_as_finished(session, tmp_path):
+    reset(session)
+    turn_away(session)
+    geodesic = session.home.geodesic
+    session.home.geodesic = lambda a, b: 1 / 0
+    assert ask(session, "finish")[0] == "error"
+    session.home.geodesic = geodesic
+    session.close()
+    assert json.loads((tmp_path / "logs" / "sim.jsonl").read_text())["finished"] is False

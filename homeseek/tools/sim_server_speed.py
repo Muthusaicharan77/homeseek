@@ -20,6 +20,7 @@ from pathlib import Path
 
 from homeseek.bridge_protocol import decode, encode
 from homeseek.episode import load_episodes
+from homeseek.motion import DT
 
 STEPS = 500
 ADDRESS = "tcp://127.0.0.1:5561"
@@ -77,7 +78,7 @@ def main() -> None:
               "step_ms": {"median": round(float(np.median(ms)), 2),
                           "p95": round(float(np.percentile(ms, 95)), 2),
                           "max": round(float(ms.max()), 2)},
-              "real_time_factor": round(STEPS * 0.1 / (ms.sum() / 1000), 2),
+              "real_time_factor": round(STEPS * DT / (ms.sum() / 1000), 2),
               "first_reset_s": round(reset_s, 2),
               "python": platform.python_version()}
     a.out.parent.mkdir(parents=True, exist_ok=True)

@@ -197,3 +197,27 @@ def test_in_view_front_behind_outside_and_occluded():
     assert not in_view(ahead, T, K, np.full((480, 640), 1.0, np.float32))  # something closer
     assert in_view(ahead, T, K, np.full((480, 640), 1.9, np.float32))  # within the margin
     assert not in_view(ahead, T, K, np.full((480, 640), 1.9, np.float32), occl_margin=0.05)
+
+
+def surface_depth(T, K, height):
+    """The depth image of an endless flat surface at this height (10 m where no ray hits it)."""
+    cols, rows = np.meshgrid(np.arange(K.width), np.arange(K.height))
+    rays = np.stack([(cols - K.cx) / K.fx, (rows - K.cy) / K.fy, np.ones_like(cols, float)], -1)
+    down = rays @ T[:3, :3].T[:, 2]  # world z gained per metre of depth
+    depth = np.full(down.shape, 10.0)
+    hit = down < 0
+    depth[hit] = np.minimum((height - T[2, 3]) / down[hit], 10.0)
+    return depth.astype(np.float32)
+
+
+def test_in_view_on_a_grazing_surface_needs_a_point_above_it():
+    from homeseek.geometry import in_view
+
+    # a surface 5 cm below the camera: the contact point of a pair on it falsely reads as hidden
+    # at some distances, a point at the pair's mid-height never does
+    K = Intrinsics.from_hfov(79.0, 640, 480)
+    T = camera_pose_matrix(Pose2D(0.0, 0.0, 0.0), 1.25, -20.0)
+    depth = surface_depth(T, K, 1.2)
+    xs = np.arange(1.0, 6.0, 0.01)
+    assert not all(in_view(np.array([x, 0.0, 1.2]), T, K, depth) for x in xs)
+    assert all(in_view(np.array([x, 0.0, 1.225]), T, K, depth) for x in xs)

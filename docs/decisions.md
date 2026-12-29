@@ -480,7 +480,9 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   moves on the first frame where it has had no pixel at all for 20 steps (2 s of sim time) in a
   row and the new place is not in view, so the move never happens on camera. "In view" is
   `homeseek.geometry.in_view` of the new place (the bottom centre of the pair) with the current
-  frame's depth and an occlusion margin of 0.15 m. The episode format also allows a `step:<n>`
+  frame's depth and an occlusion margin of 0.15 m, taken at the middle of the pair's height. If
+  the pair would nevertheless have a pixel there once moved, it is put back and the move waits
+  for a later step. The episode format also allows a `step:<n>`
   trigger; no pilot episode uses it, and the server refuses it.
 - Protocol (`homeseek/bridge_protocol.py`): ZeroMQ REQ/REP, frame 0 JSON
   `{kind, meta, arrays: {name: [dtype, shape]}}`, then one raw buffer per array. Requests
@@ -492,7 +494,9 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   `floor_z` (the height the robot stands at, for the odometry and tf); `finish` answers the
   trajectory (entry 0 is the start, entry k is step k), the move step and pose, the final pixel
   counts and distances, and the geodesics start to target, old place to new and move pose to new
-  (null where they do not apply).
+  (null where they do not apply). Old place to new is `move_geodesic` (the minimum over pairs of
+  approach points, as the generator measures it); the shortest path of a moved episode is start
+  to target plus old place to new.
 - `moved` in an `obs` stays true from the step of the move on.
 - Sim time `t` counts over all episodes: each `step` and each `reset` adds 0.1 s, so `/clock`
   never repeats or goes back.
@@ -501,8 +505,6 @@ All figures from `results/02_glasses/detection/metrics.json` (per-bin table in
   holds the robot, as slipping wheels would.
 - `collided`: the navmesh step ended more than 1 cm from where the motion aimed. Below 0.1 m/s a
   step is shorter than that, so creeping into a wall is not reported.
-- The move check looks at one point, the bottom centre of the new place. A pair whose centre is
-  just outside the image edge could show a few pixels there when it arrives.
 - Speed on the laptop, 500 steps over ZeroMQ with rendering
   (`results/03_ros/sim_server_speed.json`): 21.3 steps/s, median 46 ms and p95 57 ms per step,
   2.13 times real time; the first reset (home load included) took 9.9 s.

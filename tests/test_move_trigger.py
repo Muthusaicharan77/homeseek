@@ -31,3 +31,13 @@ def test_a_new_sighting_of_any_size_restarts_the_absence():
     feed(t, 100, 1)
     assert not any(feed(t, 0, 19) + feed(t, 1, 1) + feed(t, 0, 19))
     assert t.update(0, False)
+
+
+def test_a_retracted_move_fires_again_while_the_conditions_hold():
+    t = MoveTrigger()
+    feed(t, 100, 1)
+    assert feed(t, 0, 20)[-1]
+    t.retract()
+    assert not t.update(0, True)
+    assert t.update(0, False)
+    assert not t.update(0, False)

@@ -413,3 +413,13 @@ Every problem met while building, with each attempted fix and its result.
   (`colcon test`, or `pytest -m ros`, which live under `ros/src/homeseek_ros/test`); the other
   tests run in env `hab` and on the development machine. A ROS test placed in `tests/` would be
   skipped silently.
+
+## 2026-12-29: the target could move in view of the camera
+
+- Problem: found in review. The move trigger checked the new place's contact point on the
+  support surface. The camera (1.25 m) looks almost along surfaces near 1.2 m, so rounding to a
+  pixel moved the depth hit past the 0.15 m margin and a visible place read as hidden.
+- Tried: check the middle of the pair's height instead; after the move, render, and put the pair
+  back if it has any pixel.
+- Result: fixed. `tests/test_geometry.py` has the grazing surface, `tests/test_sim_session.py`
+  the taken-back move.

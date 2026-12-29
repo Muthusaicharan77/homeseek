@@ -106,7 +106,7 @@ def test_a_moved_episode_from_first_sight_to_outcome(goal, tmp_path):
         kind, outcome, _ = server.ask("finish")
         assert kind == "outcome", outcome
         assert outcome["move_step"] == step + 1 and len(outcome["trajectory"]) == 101
-        assert outcome["geodesic_old_to_new"] >= 3.0 - 2.0  # approach points, 1 m each end
+        assert outcome["geodesic_old_to_new"] >= 3.0  # the generator's test of a move
         assert outcome["geodesic_move_to_new"] is not None
         assert outcome["final_target_dist"] == pytest.approx(math.hypot(
             MOVED.move.new_position[0] - obs[-1]["gt_pose"][0],
