@@ -326,3 +326,12 @@ Every problem met while building, with each attempted fix and its result.
 - Tried: the script now also accepts the unpacked folder (finds `records.jsonl` and links its
   files into a writable folder).
 - Result: fixed; the second run went through for both detectors.
+
+## 2026-12-29: no code downloaded `semantics/objects.csv` (final review)
+
+- Problem: `Home` reads HSSD main categories (doors, eyeglasses) from `semantics/objects.csv`,
+  and so do the surface and episode tools, but `download_scenes` did not fetch it; the pilot copy
+  on the laptop was fetched by hand in Task 1.
+- Tried: `scene_files` now lists `semantics/objects.csv` with every scene, so `download_scenes`
+  fetches it (`tests/test_hssd.py`).
+- Result: fixed.

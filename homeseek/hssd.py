@@ -21,6 +21,7 @@ HSSD_REPO = "hssd/hssd-hab"
 # Dataset commit everything here is pinned to (the one the feasibility probe was run on).
 HSSD_REVISION = "4369cb9876214c7fbebcf552eb532380e4d287e4"
 DATASET_CONFIG = "hssd-hab.scene_dataset_config.json"
+OBJECT_INDEX = "semantics/objects.csv"  # model id -> name, main_category
 # Hugging Face counts requests per 5 minutes; a rate-limited download waits that long.
 RATE_LIMIT_WAIT_S = 300
 RATE_LIMIT_TRIES = 12
@@ -82,10 +83,11 @@ def _object_files(all_files: list[str], names: set[str]) -> list[str]:
 
 
 def scene_files(all_files: list[str], scene: dict[str, Any], scene_id: str) -> list[str]:
-    """Files needed to load one scene: configs, scene json, stage and every object model."""
+    """Files needed to load one scene: configs, scene json, stage and every object model, and
+    the object index (``semantics/objects.csv``) that ``Home`` reads categories from."""
     stage = scene["stage_instance"]["template_name"]  # "stages/<id>"
     names = {o["template_name"] for o in scene.get("object_instances", [])}
-    want = [DATASET_CONFIG, "semantics/hssd-hab_semantic_lexicon.json",
+    want = [DATASET_CONFIG, "semantics/hssd-hab_semantic_lexicon.json", OBJECT_INDEX,
             f"scenes/{scene_id}.scene_instance.json"]
     want += [f for f in all_files if f.startswith(stage + ".")]
     want += _object_files(all_files, names)

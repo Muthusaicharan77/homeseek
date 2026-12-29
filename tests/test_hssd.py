@@ -96,6 +96,12 @@ def test_scene_files_takes_stage_and_only_the_scene_objects():
         assert f in got
 
 
+def test_scene_files_include_the_object_index():
+    """Home reads main categories (doors, eyeglasses) from semantics/objects.csv."""
+    scene = {"stage_instance": {"template_name": "stages/s1"}, "object_instances": []}
+    assert "semantics/objects.csv" in scene_files([], scene, "s1")
+
+
 @pytest.fixture
 def fake_hub(monkeypatch, tmp_path):
     """A stand-in for huggingface_hub that "downloads" 1000 bytes per repo file, no network."""
@@ -138,8 +144,9 @@ def test_list_scene_ids(fake_hub):
 
 def test_download_scenes_counts_the_wanted_files_without_the_cache(fake_hub, tmp_path):
     info = download_scenes(["s1", "s2"], tmp_path)
-    # config, lexicon, 2 scene jsons, 2 stages, abc (2 files), def
-    assert info == {"scenes": 2, "files": 9, "mb": 0.0}
+    # config, lexicon, object index, 2 scene jsons, 2 stages, abc (2 files), def
+    assert info == {"scenes": 2, "files": 10, "mb": 0.0}
+    assert (tmp_path / "semantics/objects.csv").exists()
     assert (tmp_path / "objects/d/def.glb").exists()
     assert not (tmp_path / "objects/z/zzz.glb").exists()
 
