@@ -66,6 +66,7 @@ MIN_PX = 40
 CATEGORY = "glasses"
 GLASSES_DIR = Path("/mnt/work/data/glasses")
 LOW_YIELD = 10  # homes with fewer episodes are logged in docs/problems.md
+GENERATOR_INPUTS = ("homeseek", "data/glasses", "data/hssd")  # what the episodes depend on
 POSITION = "bottom centre of the model's mesh box, world frame (REP-103, z up), metres"
 
 
@@ -370,13 +371,15 @@ def catalog_sha256(path: Path) -> str:
 
 
 def git_commit() -> str:
-    """HEAD of the checkout the generator runs from, with "-dirty" if it has local changes."""
+    """HEAD of the checkout the generator runs from, with "-dirty" if its code or inputs have
+    local changes (results files written by other tools do not count)."""
     def git(*args: str) -> str:
         return subprocess.run(["git", *args], capture_output=True, text=True,
                               check=True).stdout.strip()
 
     head = git("rev-parse", "HEAD")
-    return head + ("-dirty" if git("status", "--porcelain", "--untracked-files=no") else "")
+    return head + ("-dirty" if git("status", "--porcelain", "--untracked-files=no", "--",
+                                     *GENERATOR_INPUTS) else "")
 
 
 def episode_meta(catalog_path: Path, *, seed: int, commit: str, open_doors: bool,
